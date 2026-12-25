@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f4c81" id="themeColorMeta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Atmos — Live Weather & World Time</title>
     <!-- Inter Font for crisp modern typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,10 +31,36 @@
         }
 
         /* Smooth dynamic atmospheric background transitions */
+        html, body {
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            transition: background 0.8s ease-in-out;
+            transition: background 0.6s ease-in-out;
             min-height: 100vh;
-            background-attachment: fixed;
+            min-height: 100dvh;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Touch ergonomics for all interactive controls */
+        button, a, input {
+            touch-action: manipulation;
+        }
+
+        /* Fluid Typography for Mobile (360px+) to Desktop */
+        .fluid-temp {
+            font-size: clamp(3.25rem, 13vw, 4.75rem);
+            line-height: 1;
+        }
+        .fluid-clock {
+            font-size: clamp(2.4rem, 11vw, 3.75rem);
+            line-height: 1.05;
+        }
+        .fluid-city {
+            font-size: clamp(1.45rem, 6vw, 2rem);
+            line-height: 1.15;
         }
 
         /* Dynamic Atmospheric Gradients */
@@ -69,10 +98,11 @@
         /* Glassmorphism Card Surface */
         .glass-card {
             background: rgba(255, 255, 255, 0.11);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.18);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+            transform: translateZ(0);
         }
 
         .glass-pill {
@@ -82,20 +112,18 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
-        /* Sleek custom horizontal scrollbar for hourly forecast */
-        .custom-scroll::-webkit-scrollbar {
-            height: 6px;
+        /* Smooth Horizontal Swipe Strips with Scroll-Snap & Hidden Scrollbars */
+        .swipe-strip {
+            scroll-snap-type: x proximity;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
-        .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 9999px;
+        .swipe-strip::-webkit-scrollbar {
+            display: none;
         }
-        .custom-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.28);
-            border-radius: 9999px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.45);
+        .snap-item {
+            scroll-snap-align: start;
         }
 
         /* Subtle pulse skeleton */
@@ -107,19 +135,29 @@
         .skeleton {
             animation: shimmer 1.5s infinite ease-in-out;
         }
+
+        /* Respect Reduced Motion Preferences */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-clear-day text-white antialiased selection:bg-sky-400/30">
 
     <!-- Main App Container -->
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-8">
 
         <!-- Top Navigation & Search Bar -->
-        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4 mb-5 sm:mb-6">
             <!-- Brand -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl glass-pill flex items-center justify-center shadow-lg">
+                    <div class="w-10 h-10 rounded-2xl glass-pill flex items-center justify-center shadow-lg shrink-0">
                         <svg class="w-6 h-6 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
@@ -130,14 +168,14 @@
                     </div>
                 </div>
 
-                <!-- Mobile Controls (Units & Time Format) -->
+                <!-- Mobile Controls (44px Min Touch Targets for Units & Time Format) -->
                 <div class="flex md:hidden items-center gap-2">
-                    <button id="unitToggleMobile" class="glass-pill px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/20 transition" title="Toggle °C / °F">°C</button>
-                    <button id="timeToggleMobile" class="glass-pill px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/20 transition" title="Toggle 12h / 24h">12h</button>
+                    <button id="unitToggleMobile" class="glass-pill min-h-[44px] min-w-[44px] px-3.5 rounded-xl text-sm font-semibold hover:bg-white/20 active:scale-95 transition" title="Toggle °C / °F">°C</button>
+                    <button id="timeToggleMobile" class="glass-pill min-h-[44px] min-w-[44px] px-3.5 rounded-xl text-sm font-semibold hover:bg-white/20 active:scale-95 transition" title="Toggle 12h / 24h">12h</button>
                 </div>
             </div>
 
-            <!-- Search Input with Autocomplete Dropdown -->
+            <!-- Search Input with Autocomplete Dropdown (16px font-size prevents mobile auto-zoom) -->
             <div class="relative flex-1 max-w-md w-full z-30">
                 <div class="relative flex items-center">
                     <svg class="w-5 h-5 text-white/70 absolute left-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -145,12 +183,24 @@
                     </svg>
                     <input
                         id="citySearchInput"
-                        type="text"
+                        type="search"
+                        inputmode="search"
                         autocomplete="off"
                         placeholder="Search any city worldwide..."
-                        class="w-full pl-11 pr-10 py-2.5 rounded-2xl glass-pill text-sm text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 transition"
+                        class="w-full min-h-[44px] pl-11 pr-12 py-2.5 rounded-2xl glass-pill text-base text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/40 transition"
                     />
-                    <div id="searchSpinner" class="hidden absolute right-3.5">
+                    <!-- Clear Search Button -->
+                    <button
+                        id="clearSearchBtn"
+                        type="button"
+                        aria-label="Clear search"
+                        class="hidden absolute right-1.5 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-white/75 hover:text-white hover:bg-white/15 transition"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    <div id="searchSpinner" class="hidden absolute right-3.5 pointer-events-none">
                         <svg class="animate-spin h-4 w-4 text-white/80" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -158,15 +208,15 @@
                     </div>
                 </div>
                 <!-- Autocomplete Dropdown -->
-                <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-white/20 shadow-2xl overflow-hidden divide-y divide-white/10">
+                <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-white/20 shadow-2xl overflow-hidden divide-y divide-white/10 max-h-72 overflow-y-auto">
                     <!-- Populated dynamically -->
                 </div>
             </div>
 
-            <!-- Desktop Controls -->
+            <!-- Desktop Controls (44px Touch Targets) -->
             <div class="hidden md:flex items-center gap-2">
                 <!-- Use My Location -->
-                <button id="geoBtn" class="glass-pill px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-white/20 transition active:scale-95" title="Use My Current Location">
+                <button id="geoBtn" class="glass-pill min-h-[44px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-white/20 transition active:scale-95" title="Use My Current Location">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -175,67 +225,67 @@
                 </button>
 
                 <!-- Refresh -->
-                <button id="refreshBtn" class="glass-pill p-2 rounded-xl hover:bg-white/20 transition active:scale-95" title="Refresh Weather Data">
+                <button id="refreshBtn" class="glass-pill min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-white/20 transition active:scale-95" title="Refresh Weather Data">
                     <svg id="refreshIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                 </button>
 
                 <!-- Unit Toggle (°C / °F) -->
-                <div class="glass-pill p-1 rounded-xl flex items-center text-xs font-semibold">
-                    <button id="unitC" class="px-2.5 py-1 rounded-lg transition bg-white text-slate-900">°C</button>
-                    <button id="unitF" class="px-2.5 py-1 rounded-lg transition text-white/80 hover:text-white">°F</button>
+                <div class="glass-pill p-1 rounded-xl flex items-center text-xs font-semibold min-h-[44px]">
+                    <button id="unitC" class="min-h-[36px] px-3 rounded-lg transition bg-white text-slate-900">°C</button>
+                    <button id="unitF" class="min-h-[36px] px-3 rounded-lg transition text-white/80 hover:text-white">°F</button>
                 </div>
 
                 <!-- Time Format Toggle (12h / 24h) -->
-                <div class="glass-pill p-1 rounded-xl flex items-center text-xs font-semibold">
-                    <button id="time12" class="px-2.5 py-1 rounded-lg transition bg-white text-slate-900">12h</button>
-                    <button id="time24" class="px-2.5 py-1 rounded-lg transition text-white/80 hover:text-white">24h</button>
+                <div class="glass-pill p-1 rounded-xl flex items-center text-xs font-semibold min-h-[44px]">
+                    <button id="time12" class="min-h-[36px] px-3 rounded-lg transition bg-white text-slate-900">12h</button>
+                    <button id="time24" class="min-h-[36px] px-3 rounded-lg transition text-white/80 hover:text-white">24h</button>
                 </div>
             </div>
         </header>
 
         <!-- Quick-Switch World Cities Bar & Mobile Action Row -->
-        <section class="mb-6">
-            <div class="flex items-center justify-between gap-2 mb-2 md:hidden">
-                <button id="geoBtnMobile" class="glass-pill flex-1 py-2 px-3 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-white/20 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <section class="mb-5 sm:mb-6">
+            <div class="flex items-center justify-between gap-2.5 mb-3 md:hidden">
+                <button id="geoBtnMobile" class="glass-pill flex-1 min-h-[44px] px-3.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/20 active:scale-95 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                     <span>Use My Location</span>
                 </button>
-                <button id="refreshBtnMobile" class="glass-pill py-2 px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-white/20 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <button id="refreshBtnMobile" class="glass-pill min-h-[44px] px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-1.5 hover:bg-white/20 active:scale-95 transition">
+                    <svg id="refreshIconMobile" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
                     <span>Refresh</span>
                 </button>
             </div>
 
-            <div class="flex items-center gap-2 overflow-x-auto custom-scroll pb-2" id="quickCitiesBar">
+            <div class="flex items-center gap-2 overflow-x-auto swipe-strip py-0.5" id="quickCitiesBar">
                 <!-- Populated dynamically with saved/default cities -->
             </div>
         </section>
 
         <!-- Status / Error Banner (Replaces alert) -->
-        <div id="statusBanner" class="hidden mb-6 rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 bg-rose-500/25 border border-rose-300/30 backdrop-blur-md">
+        <div id="statusBanner" class="hidden mb-5 rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 bg-rose-500/25 border border-rose-300/30 backdrop-blur-md">
             <div class="flex items-center gap-2.5">
                 <svg class="w-5 h-5 text-rose-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span id="statusBannerText">Unable to fetch weather data.</span>
             </div>
-            <button id="closeBannerBtn" class="text-white/80 hover:text-white text-xs font-semibold px-2 py-1 rounded-lg hover:bg-white/10">Dismiss</button>
+            <button id="closeBannerBtn" class="min-h-[44px] px-3 text-white/80 hover:text-white text-xs font-semibold rounded-xl hover:bg-white/10 shrink-0">Dismiss</button>
         </div>
 
         <!-- Loading Skeleton Overlay -->
-        <div id="loadingSkeleton" class="space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 h-64 skeleton"></div>
-                <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 h-64 skeleton"></div>
+        <div id="loadingSkeleton" class="space-y-5 sm:space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+                <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-8 h-64 skeleton"></div>
+                <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-8 h-56 sm:h-64 skeleton"></div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <div class="glass-card rounded-2xl p-4 h-28 skeleton"></div>
                 <div class="glass-card rounded-2xl p-4 h-28 skeleton"></div>
                 <div class="glass-card rounded-2xl p-4 h-28 skeleton"></div>
@@ -246,53 +296,53 @@
         </div>
 
         <!-- Main Weather & Time Content -->
-        <main id="mainContent" class="hidden space-y-6">
+        <main id="mainContent" class="hidden space-y-5 sm:space-y-6">
 
             <!-- Row 1: Current Weather Hero Card + Live Local Time Card -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
 
                 <!-- Current Weather Hero Card -->
-                <section class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
-                    <div class="flex items-start justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h2 id="cityName" class="text-2xl sm:text-3xl font-bold tracking-tight">--</h2>
-                                <button id="pinCityBtn" class="glass-pill px-2.5 py-1 rounded-xl text-xs font-medium flex items-center gap-1 hover:bg-white/25 transition" title="Pin or unpin city">
+                <section class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 id="cityName" class="fluid-city font-bold tracking-tight truncate">--</h2>
+                                <button id="pinCityBtn" class="glass-pill min-h-[36px] px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 hover:bg-white/25 active:scale-95 transition shrink-0" title="Pin or unpin city">
                                     <svg id="pinIcon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                                     </svg>
                                     <span id="pinText">Pin</span>
                                 </button>
                             </div>
-                            <p id="cityRegion" class="text-sm text-white/75 mt-1">--</p>
+                            <p id="cityRegion" class="text-xs sm:text-sm text-white/75 mt-1 truncate">--</p>
                         </div>
-                        <div class="text-right">
-                            <span id="lastUpdatedText" class="text-xs text-white/65">Updated just now</span>
+                        <div class="text-right shrink-0">
+                            <span id="lastUpdatedText" class="text-[11px] sm:text-xs text-white/65">Updated just now</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 my-6">
-                        <div class="flex items-center gap-5">
-                            <div id="heroWeatherIcon" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 drop-shadow-lg">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 my-5 sm:my-6">
+                        <div class="flex items-center gap-4 sm:gap-5">
+                            <div id="heroWeatherIcon" class="w-16 h-16 sm:w-24 sm:h-24 shrink-0 drop-shadow-lg">
                                 <!-- Custom SVG Weather Icon -->
                             </div>
-                            <div>
-                                <div id="currentTemp" class="text-6xl sm:text-7xl font-extrabold tracking-tight tabular-nums leading-none">--°</div>
-                                <p id="weatherCondition" class="text-lg sm:text-xl font-medium text-white/90 mt-2">--</p>
+                            <div class="min-w-0">
+                                <div id="currentTemp" class="fluid-temp font-extrabold tracking-tight tabular-nums">--°</div>
+                                <p id="weatherCondition" class="text-base sm:text-xl font-medium text-white/90 mt-1.5 truncate">--</p>
                             </div>
                         </div>
 
-                        <div class="flex sm:flex-col gap-4 sm:gap-2 text-sm text-white/85 bg-white/10 rounded-2xl p-4 border border-white/10">
-                            <div class="flex items-center justify-between gap-4">
+                        <div class="grid grid-cols-3 sm:grid-cols-1 gap-2 sm:gap-2 text-xs sm:text-sm text-white/85 bg-white/10 rounded-2xl p-3.5 sm:p-4 border border-white/10">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-center sm:text-left">
                                 <span class="text-white/65">Feels like</span>
                                 <span id="feelsLikeTemp" class="font-semibold tabular-nums">--°</span>
                             </div>
-                            <div class="flex items-center justify-between gap-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-center sm:text-left">
                                 <span class="text-white/65">High / Low</span>
                                 <span id="highLowTemp" class="font-semibold tabular-nums">--° / --°</span>
                             </div>
-                            <div class="flex items-center justify-between gap-4">
-                                <span class="text-white/65">Precipitation</span>
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-4 text-center sm:text-left">
+                                <span class="text-white/65">Precip</span>
                                 <span id="currentPrecip" class="font-semibold tabular-nums">0 mm</span>
                             </div>
                         </div>
@@ -300,7 +350,7 @@
                 </section>
 
                 <!-- Live Local Time Card -->
-                <section class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                <section class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-8 flex flex-col justify-between">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold uppercase tracking-wider text-white/70">Local Time</span>
                         <span id="dayNightBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
@@ -309,28 +359,28 @@
                         </span>
                     </div>
 
-                    <div class="my-6">
-                        <div class="flex items-baseline gap-2">
-                            <div id="liveClockTime" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums">--:--:--</div>
-                            <span id="liveClockPeriod" class="text-xl sm:text-2xl font-semibold text-white/80"></span>
+                    <div class="my-5 sm:my-6">
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                            <div id="liveClockTime" class="fluid-clock font-extrabold tracking-tight tabular-nums">--:--:--</div>
+                            <span id="liveClockPeriod" class="text-lg sm:text-2xl font-semibold text-white/80"></span>
                         </div>
-                        <p id="liveClockDate" class="text-base sm:text-lg font-medium text-white/90 mt-2">--</p>
+                        <p id="liveClockDate" class="text-sm sm:text-lg font-medium text-white/90 mt-2">--</p>
                     </div>
 
-                    <div class="flex items-center justify-between pt-4 border-t border-white/15 text-xs sm:text-sm text-white/75">
-                        <div class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-white/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <div class="flex items-center justify-between gap-2 pt-4 border-t border-white/15 text-xs sm:text-sm text-white/75">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <svg class="w-4 h-4 text-white/60 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <span id="timezoneName" class="font-medium">--</span>
+                            <span id="timezoneName" class="font-medium truncate">--</span>
                         </div>
-                        <span id="utcOffset" class="px-2.5 py-0.5 rounded-lg bg-white/10 font-mono text-xs">--</span>
+                        <span id="utcOffset" class="px-2.5 py-0.5 rounded-lg bg-white/10 font-mono text-xs shrink-0">--</span>
                     </div>
                 </section>
             </div>
 
-            <!-- Row 2: Detailed Weather Metrics Grid -->
-            <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <!-- Row 2: Detailed Weather Metrics Grid (2-col Mobile, 3-col Desktop) -->
+            <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <!-- Humidity -->
                 <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
                     <div class="flex items-center justify-between text-white/70 text-xs font-medium">
@@ -423,21 +473,21 @@
             </section>
 
             <!-- Row 3: Hourly Forecast (Next 24 Hours) -->
-            <section class="glass-card rounded-3xl p-5 sm:p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-white/80">Next 24 Hours</h3>
-                    <span class="text-xs text-white/60">Scroll horizontally &rarr;</span>
+            <section class="glass-card rounded-3xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-3.5 sm:mb-4">
+                    <h3 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white/80">Next 24 Hours</h3>
+                    <span class="text-[11px] sm:text-xs text-white/60">Swipe &rarr;</span>
                 </div>
-                <div id="hourlyContainer" class="flex gap-3 overflow-x-auto custom-scroll pb-2">
+                <div id="hourlyContainer" class="flex gap-2.5 sm:gap-3 overflow-x-auto swipe-strip pb-1">
                     <!-- Populated dynamically -->
                 </div>
             </section>
 
             <!-- Row 4: 7-Day Forecast -->
-            <section class="glass-card rounded-3xl p-5 sm:p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-semibold uppercase tracking-wider text-white/80">7-Day Forecast</h3>
-                    <span class="text-xs text-white/60">Min / Max Range</span>
+            <section class="glass-card rounded-3xl p-4 sm:p-6">
+                <div class="flex items-center justify-between mb-3 sm:mb-4">
+                    <h3 class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white/80">7-Day Forecast</h3>
+                    <span class="text-[11px] sm:text-xs text-white/60">Min / Max Range</span>
                 </div>
                 <div id="dailyContainer" class="divide-y divide-white/10">
                     <!-- Populated dynamically -->
@@ -463,10 +513,10 @@
         // Default preset world cities
         const DEFAULT_CITIES = [
             { name: 'Vellore', country: 'India', admin1: 'Tamil Nadu', lat: 12.9165, lon: 79.1325 },
-            { name: 'New York', country: 'United States', admin1: 'New York', lat: 40.7128, lon: -74.0060 },
+            { name: 'Chennai', country: 'India', admin1: 'Tamil Nadu', lat: 13.0827, lon: 80.2707 },
             { name: 'London', country: 'United Kingdom', admin1: 'England', lat: 51.5074, lon: -0.1278 },
+            { name: 'New York', country: 'United States', admin1: 'New York', lat: 40.7128, lon: -74.0060 },
             { name: 'Tokyo', country: 'Japan', admin1: 'Tokyo', lat: 35.6762, lon: 139.6503 },
-            { name: 'Dubai', country: 'United Arab Emirates', admin1: 'Dubai', lat: 25.2048, lon: 55.2708 },
             { name: 'Sydney', country: 'Australia', admin1: 'New South Wales', lat: -33.8688, lon: 151.2093 }
         ];
 
@@ -654,25 +704,35 @@
          */
         function updateAtmosphericBackground(category, isDay) {
             const body = document.body;
+            const themeMeta = document.getElementById('themeColorMeta');
             const classes = [
                 'bg-clear-day', 'bg-clear-night', 'bg-cloudy-day', 'bg-cloudy-night',
                 'bg-rain-day', 'bg-rain-night', 'bg-storm', 'bg-snow-day', 'bg-snow-night', 'bg-fog'
             ];
             body.classList.remove(...classes);
 
+            let bgClass = isDay ? 'bg-clear-day' : 'bg-clear-night';
+            let themeColor = isDay ? '#0f4c81' : '#090d16';
+
             if (category === 'storm') {
-                body.classList.add('bg-storm');
+                bgClass = 'bg-storm';
+                themeColor = '#111827';
             } else if (category === 'fog') {
-                body.classList.add('bg-fog');
+                bgClass = 'bg-fog';
+                themeColor = '#374151';
             } else if (category === 'snow') {
-                body.classList.add(isDay ? 'bg-snow-day' : 'bg-snow-night');
+                bgClass = isDay ? 'bg-snow-day' : 'bg-snow-night';
+                themeColor = isDay ? '#475569' : '#1e293b';
             } else if (category === 'rain') {
-                body.classList.add(isDay ? 'bg-rain-day' : 'bg-rain-night');
+                bgClass = isDay ? 'bg-rain-day' : 'bg-rain-night';
+                themeColor = isDay ? '#1e3a5f' : '#0b1320';
             } else if (category === 'cloudy') {
-                body.classList.add(isDay ? 'bg-cloudy-day' : 'bg-cloudy-night');
-            } else {
-                body.classList.add(isDay ? 'bg-clear-day' : 'bg-clear-night');
+                bgClass = isDay ? 'bg-cloudy-day' : 'bg-cloudy-night';
+                themeColor = isDay ? '#334155' : '#0f172a';
             }
+
+            body.classList.add(bgClass);
+            if (themeMeta) themeMeta.setAttribute('content', themeColor);
         }
 
         /**
@@ -698,12 +758,14 @@
             const skeleton = document.getElementById('loadingSkeleton');
             const mainContent = document.getElementById('mainContent');
             const refreshIcon = document.getElementById('refreshIcon');
+            const refreshIconMobile = document.getElementById('refreshIconMobile');
 
             if (!state.weatherData) {
                 skeleton.classList.remove('hidden');
                 mainContent.classList.add('hidden');
             }
             if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            if (refreshIconMobile) refreshIconMobile.classList.add('animate-spin');
 
             const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto`;
 
@@ -725,6 +787,7 @@
                 if (state.weatherData) mainContent.classList.remove('hidden');
             } finally {
                 if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+                if (refreshIconMobile) refreshIconMobile.classList.remove('animate-spin');
             }
         }
 
@@ -929,10 +992,10 @@
                 let label = i === startIndex ? 'Now' : formatLocalTimeString(isoTime).replace(':00', '');
 
                 html += `
-                    <div class="shrink-0 w-24 rounded-2xl p-3.5 flex flex-col items-center justify-between gap-2 transition ${i === startIndex ? 'bg-white/25 border border-white/35' : 'bg-white/10 border border-white/10 hover:bg-white/15'}">
+                    <div class="snap-item shrink-0 w-[84px] sm:w-24 rounded-2xl p-3 sm:p-3.5 flex flex-col items-center justify-between gap-2 transition ${i === startIndex ? 'bg-white/25 border border-white/35' : 'bg-white/10 border border-white/10 hover:bg-white/15'}">
                         <span class="text-xs font-medium ${i === startIndex ? 'text-white font-semibold' : 'text-white/75'}">${label}</span>
-                        <div class="w-9 h-9">${getWeatherSVG(wmo.icon, isDayHour)}</div>
-                        <span class="text-base font-bold tabular-nums">${temp}</span>
+                        <div class="w-8 h-8 sm:w-9 sm:h-9">${getWeatherSVG(wmo.icon, isDayHour)}</div>
+                        <span class="text-sm sm:text-base font-bold tabular-nums">${temp}</span>
                         <div class="flex items-center gap-1 text-[11px] text-sky-200 font-medium">
                             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M10 2.5C10 2.5 5 8.5 5 12a5 5 0 0010 0c0-3.5-5-9.5-5-9.5z"/>
@@ -971,23 +1034,23 @@
                 const widthPct = Math.max(((maxT - minT) / totalRange) * 100, 8);
 
                 html += `
-                    <div class="py-3.5 flex items-center justify-between gap-3 sm:gap-6">
-                        <div class="w-28 sm:w-36 shrink-0">
-                            <p class="text-sm font-semibold">${dayName}</p>
-                            <p class="text-xs text-white/65 truncate">${wmo.label}</p>
+                    <div class="py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-5">
+                        <div class="w-24 sm:w-36 shrink-0 min-w-0">
+                            <p class="text-xs sm:text-sm font-semibold truncate">${dayName}</p>
+                            <p class="text-[11px] sm:text-xs text-white/65 truncate">${wmo.label}</p>
                         </div>
 
-                        <div class="flex items-center gap-3 shrink-0">
-                            <div class="w-8 h-8">${getWeatherSVG(wmo.icon, true)}</div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="w-7 h-7 sm:w-8 sm:h-8">${getWeatherSVG(wmo.icon, true)}</div>
                             <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-lg bg-white/10 text-amber-200 font-medium">UV ${uv !== undefined ? uv.toFixed(0) : '-'}</span>
                         </div>
 
-                        <div class="flex items-center gap-3 flex-1 max-w-xs">
-                            <span class="text-xs sm:text-sm text-white/70 tabular-nums w-9 text-right">${formatTemp(minT)}</span>
+                        <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 max-w-[155px] sm:max-w-xs">
+                            <span class="text-xs sm:text-sm text-white/70 tabular-nums w-7 sm:w-9 text-right shrink-0">${formatTemp(minT)}</span>
                             <div class="flex-1 h-2 rounded-full bg-white/15 relative overflow-hidden">
                                 <div class="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-sky-300 via-amber-300 to-orange-400" style="left: ${leftPct}%; width: ${widthPct}%;"></div>
                             </div>
-                            <span class="text-xs sm:text-sm font-semibold tabular-nums w-9">${formatTemp(maxT)}</span>
+                            <span class="text-xs sm:text-sm font-semibold tabular-nums w-7 sm:w-9 shrink-0">${formatTemp(maxT)}</span>
                         </div>
                     </div>
                 `;
@@ -1008,7 +1071,7 @@
                 html += `
                     <button
                         data-city-index="${idx}"
-                        class="city-chip shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-medium transition flex items-center gap-1.5 ${isActive ? 'bg-white text-slate-900 shadow-md font-semibold' : 'glass-pill text-white/90 hover:bg-white/20'}"
+                        class="city-chip snap-item shrink-0 min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-medium transition active:scale-95 flex items-center gap-1.5 ${isActive ? 'bg-white text-slate-900 shadow-md font-semibold' : 'glass-pill text-white/90 hover:bg-white/20'}"
                     >
                         <span>${city.name}</span>
                     </button>
@@ -1073,13 +1136,13 @@
                     <button
                         type="button"
                         data-result-idx="${idx}"
-                        class="w-full text-left px-4 py-3 hover:bg-white/10 transition flex items-center justify-between gap-2"
+                        class="w-full min-h-[48px] text-left px-4 py-3 hover:bg-white/10 active:bg-white/15 transition flex items-center justify-between gap-2"
                     >
-                        <div>
-                            <p class="text-sm font-semibold text-white">${item.name}</p>
-                            <p class="text-xs text-white/65">${[item.admin1, item.country].filter(Boolean).join(', ')}</p>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white truncate">${item.name}</p>
+                            <p class="text-xs text-white/65 truncate">${[item.admin1, item.country].filter(Boolean).join(', ')}</p>
                         </div>
-                        <span class="text-[11px] font-mono text-white/45">${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}</span>
+                        <span class="text-[11px] font-mono text-white/45 shrink-0">${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}</span>
                     </button>
                 `).join('');
 
@@ -1090,6 +1153,7 @@
                         const chosen = data.results[parseInt(btn.getAttribute('data-result-idx'), 10)];
                         dropdown.classList.add('hidden');
                         document.getElementById('citySearchInput').value = '';
+                        document.getElementById('clearSearchBtn').classList.add('hidden');
                         loadWeatherForCity({
                             name: chosen.name,
                             country: chosen.country || '',
@@ -1138,8 +1202,8 @@
          * Sync Unit (°C/°F) and Time Format (12h/24h) Toggle UI
          */
         function updateUnitAndTimeButtons() {
-            const activeCls = 'px-2.5 py-1 rounded-lg transition bg-white text-slate-900';
-            const inactiveCls = 'px-2.5 py-1 rounded-lg transition text-white/80 hover:text-white';
+            const activeCls = 'min-h-[36px] px-3 rounded-lg transition bg-white text-slate-900';
+            const inactiveCls = 'min-h-[36px] px-3 rounded-lg transition text-white/80 hover:text-white';
 
             document.getElementById('unitC').className = state.unit === 'C' ? activeCls : inactiveCls;
             document.getElementById('unitF').className = state.unit === 'F' ? activeCls : inactiveCls;
@@ -1166,11 +1230,22 @@
          * Event Listeners Setup
          */
         function initEventListeners() {
-            // Search input with 300ms debounce
+            // Search input with 300ms debounce & clear (×) button visibility
             const searchInput = document.getElementById('citySearchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+
             searchInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', val.length === 0);
                 clearTimeout(state.searchDebounce);
-                state.searchDebounce = setTimeout(() => searchCities(e.target.value), 300);
+                state.searchDebounce = setTimeout(() => searchCities(val), 300);
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                document.getElementById('searchDropdown').classList.add('hidden');
+                searchInput.focus();
             });
 
             // Close dropdown on outside click
