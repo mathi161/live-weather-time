@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#0f4c81" id="themeColorMeta">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Atmos — Live Weather &amp; World Time</title>
+    <title>Vellore Weather Today | Hourly Rain Chance &amp; 7-Day Forecast · Atmos</title>
+    <meta name="description" content="Check Vellore and Chennai weather, compare hourly rain chances in English or Tamil, and see seven-day forecasts, UV levels and local time for cities worldwide.">
     <style>
         /* =====================================================================
            BASE RESET & MOBILE-FIRST HARDENING (Zero External Dependencies)
@@ -981,6 +982,22 @@
                 scroll-behavior: auto !important;
             }
         }
+    
+        #outlook{min-width:0;background:linear-gradient(120deg,rgba(4,37,70,.62),rgba(15,65,102,.46))}
+        .outlook-top,.outlook-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+        .outlook-options{gap:5px}
+        .outlook-options button{font:inherit;font-size:.85rem;padding:9px 14px;min-height:42px;border-radius:30px;color:white;border:1px solid #ffffff45;background:#06234a40;cursor:pointer}
+        .outlook-options button[aria-pressed=true]{color:#103250;background:#e2f8ff}
+        .outlook-options button:focus-visible{outline:3px solid #ffdd83;outline-offset:2px}
+        #outlookSummary{font-size:clamp(1rem,2vw,1.35rem);font-weight:650;line-height:1.6;margin:12px 0 4px}
+        #outlookDetail{font-size:.9rem;line-height:1.65;color:#effaff}
+        #outlookChart{margin-top:20px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;list-style:none;padding:0}
+        #outlookChart li{display:grid;gap:6px;text-align:center;align-items:end;font-size:.8rem;font-variant-numeric:tabular-nums}
+        #outlookChart i{height:50px;background:#051b3845;border-radius:6px;display:flex;align-items:end;overflow:hidden;margin:auto;width:min(75%,36px)}
+        #outlookChart span{width:100%;background:linear-gradient(#adf6ff,#50bffc);border-radius:5px}
+        #outlookChart small{font-size:.76rem;white-space:nowrap}
+        @media(max-width:700px){#outlookChart{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:18px}#outlookChart small{font-size:.69rem}#outlookChart i{height:35px}}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
     </style>
 </head>
 <body class="bg-clear-day">
@@ -1204,6 +1221,19 @@
             </div>
 
             <!-- Row 2: 6 Detailed Metrics -->
+            <section class="glass-card card-pad" id="outlook" aria-labelledby="outlookTitle">
+                <div class="outlook-top">
+                    <h3 id="outlookTitle" class="section-kicker">Rain chance · Next 12 hours</h3>
+                    <div class="outlook-options" aria-label="Forecast language" role="group">
+                        <button type="button" data-lang="en" lang="en">English</button>
+                        <button type="button" data-lang="ta" lang="ta">தமிழ்</button>
+                    </div>
+                </div>
+                <p id="outlookSummary" aria-live="polite"></p>
+                <p id="outlookDetail"></p>
+                <ol id="outlookChart"></ol>
+            </section>
+
             <section class="metrics-grid">
                 <div class="glass-card metric-card">
                     <div class="metric-head">
@@ -1744,8 +1774,26 @@
         /**
          * Fetch Exact Coordinate Weather & Timezone from Open-Meteo
          */
-        async function loadWeatherForCity(city) {
-            state.currentCity = { ...city };
+        let forecastRequest = 0;
+        let retryCity = null;
+        const cacheKey = 'atmos_forecast_v1';
+        function cachedForecast(url) {
+            try {
+                const records = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+                return records.find(r => r.url === url && r.saved <= Date.now() && Date.now()-r.saved < 900000 && r.data?.current && r.data?.hourly?.time && r.data?.daily?.time);
+            } catch { return null; }
+        }
+        function saveForecast(url, data, saved) {
+            try {
+                const records = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+                const recent = records.filter(r => r.url !== url && saved-r.saved < 900000).slice(0,7);
+                localStorage.setItem(cacheKey, JSON.stringify([{url,data,saved},...recent]));
+            } catch { /* Browsing with storage disabled still supports live forecasts. */ }
+        }
+
+        async function loadWeatherForCity(city, force = false) {
+            const request = ++forecastRequest;
+            retryCity = city;
             hideBanner();
 
             const skeleton = document.getElementById('loadingSkeleton');
@@ -1763,16 +1811,24 @@
             const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,precipitation_probability,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`;
 
             try {
-                const data = await fetchWithTimeout(url, 10000);
+                const allowed = city.source === 'preset' || city.source === 'search';
+                const hit = allowed && !force ? cachedForecast(url) : null;
+                const data = hit ? hit.data : await fetchWithTimeout(url, 10000);
+                if (request !== forecastRequest) return;
+                if (!data?.current || !data.hourly?.time?.length || !data.daily?.time?.length) throw new Error('Incomplete forecast');
+                const saved = hit ? hit.saved : Date.now();
+                if (!hit && allowed) saveForecast(url,data,saved);
+                state.currentCity = { ...city };
                 state.weatherData = data;
                 state.currentCity.timezone = data.timezone || 'UTC';
                 state.currentCity.utcOffsetSeconds = data.utc_offset_seconds ?? 0;
-                state.lastUpdated = new Date();
+                state.lastUpdated = new Date(saved);
 
                 renderAll();
                 skeleton.classList.add('hidden');
                 mainContent.classList.remove('hidden');
             } catch (err) {
+                if (request !== forecastRequest) return;
                 console.error('Weather fetch error:', err);
                 const isTimeout = err.name === 'AbortError';
                 showBanner(
@@ -1784,6 +1840,7 @@
                 skeleton.classList.add('hidden');
                 if (state.weatherData) mainContent.classList.remove('hidden');
             } finally {
+                if (request !== forecastRequest) return;
                 refreshIcon.classList.remove('spin');
                 refreshIconMobile.classList.remove('spin');
             }
@@ -1831,10 +1888,69 @@
             }
         }
 
+        let outlookLang = 'en';
+        try { if (localStorage.getItem('atmos_outlook') === 'ta') outlookLang = 'ta'; } catch {}
+        document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
+            outlookLang = button.dataset.lang;
+            try { localStorage.setItem('atmos_outlook',outlookLang); } catch {}
+            renderOutlook();
+        }));
+
+        function renderOutlook() {
+            const ta = outlookLang === 'ta';
+            const el = id => document.getElementById(id);
+            el('outlook').lang = outlookLang;
+            document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.lang === outlookLang)));
+            el('outlookTitle').textContent = ta ? 'மழை வாய்ப்பு · அடுத்த 12 மணி நேரம்' : 'Rain chance · Next 12 hours';
+            const h = state.weatherData.hourly;
+            const start = getCurrentHourIndex();
+            const hours = h.time.slice(start,start+12).map((time,i) => {
+                const value = h.precipitation_probability?.[start+i];
+                return { time, chance: Number.isFinite(value) ? Math.max(0,Math.min(100,value)) : null };
+            });
+            const label = time => formatLocalTimeString(time).replace(':00 ', ' ');
+            const valid = hours.filter(x => x.chance !== null);
+            const peak = valid.reduce((best,x) => !best || x.chance > best.chance ? x : best, null);
+            const summary = el('outlookSummary');
+            const detail = el('outlookDetail');
+            summary.textContent = ta ? 'மழை வாய்ப்புத் தகவல் கிடைக்கவில்லை.' : 'Precipitation forecast unavailable.';
+            detail.textContent = '';
+            if (peak) {
+                const at = label(peak.time);
+                summary.textContent = peak.chance === 0 && valid.length === 12
+                    ? (ta ? 'அடுத்த 12 மணி நேரத்திலும் மழை வாய்ப்பு 0%.' : '0% chance of precipitation in each of the next 12 hours.')
+                    : (ta ? at + ' மணிக்கு அதிகபட்ச மழை வாய்ப்பு ' + peak.chance + '%.' : 'Highest chance of precipitation at ' + at + ' · ' + peak.chance + '%');
+                let best = null;
+                for (let i=1; i<hours.length-1; i++) {
+                    const a = hours[i], b = hours[i+1];
+                    if (a.chance === null || b.chance === null) continue;
+                    const high = Math.max(a.chance,b.chance);
+                    if (!best || high < best.high) best = { high, time: a.time };
+                }
+                if (best && best.high < peak.chance) {
+                    detail.textContent = ta ? label(best.time) + ' முதல் 2 மணி நேரத்திற்கு ஒவ்வொரு மணியிலும் மழை வாய்ப்பு ' + best.high + '% அல்லது குறைவு.' : 'Lower chance from ' + label(best.time) + ' for two hours, at most ' + best.high + '% each hour.';
+                }
+                if (valid.length < hours.length) detail.textContent += ta ? ' சில நேரங்களுக்குத் தகவல் இல்லை.' : ' Some hours have no forecast.';
+            }
+            el('outlookChart').replaceChildren(...hours.map(x => {
+                const li = document.createElement('li');
+                const bar = document.createElement('i');
+                const fill = document.createElement('span');
+                fill.style.height = (x.chance ?? 0) + '%';
+                bar.append(fill);
+                const time = document.createElement('small');
+                time.textContent = label(x.time);
+                li.append(x.chance === null ? '—' : x.chance + '%',bar,time);
+                return li;
+            }));
+        }
+
         function renderAll() {
             if (!state.weatherData) return;
             renderQuickCities();
             renderHeroAndMetrics();
+            renderOutlook();
+            document.title = state.currentCity.name + ' Weather Today | Hourly Rain Chance & 7-Day Forecast · Atmos';
             startLiveClock();
             renderHourlyForecast();
             renderDailyForecast();
@@ -2214,12 +2330,12 @@
 
             document.getElementById('geoBtn').addEventListener('click', handleGeolocation);
             document.getElementById('geoBtnMobile').addEventListener('click', handleGeolocation);
-            document.getElementById('refreshBtn').addEventListener('click', () => loadWeatherForCity(state.currentCity));
-            document.getElementById('refreshBtnMobile').addEventListener('click', () => loadWeatherForCity(state.currentCity));
+            document.getElementById('refreshBtn').addEventListener('click', () => loadWeatherForCity(state.currentCity, true));
+            document.getElementById('refreshBtnMobile').addEventListener('click', () => loadWeatherForCity(state.currentCity, true));
             document.getElementById('pinCityBtn').addEventListener('click', togglePinCurrentCity);
 
             document.getElementById('ipFallbackBtn').addEventListener('click', handleIpFallback);
-            document.getElementById('retryBannerBtn').addEventListener('click', () => loadWeatherForCity(state.currentCity));
+            document.getElementById('retryBannerBtn').addEventListener('click', () => loadWeatherForCity(retryCity || state.currentCity, true));
             document.getElementById('closeBannerBtn').addEventListener('click', hideBanner);
         }
 
