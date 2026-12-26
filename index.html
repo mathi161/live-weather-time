@@ -1344,6 +1344,7 @@
         <footer class="app-footer">
             <p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> &bull; Reverse Geocoding by BigDataCloud &amp; OSM</p>
             <p>Live clocks powered by IANA Timezone Database</p>
+            <button type="button" id="usageSettings">Analytics settings</button>
         </footer>
     </div>
 
@@ -2345,6 +2346,66 @@
             renderQuickCities();
             loadWeatherForCity(DEFAULT_CITIES[0]);
         });
+    </script>
+
+    <style>
+        #usageChoice {position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94vw,660px);max-height:65vh;overflow:auto;background:#102c47;color:white;border:1px solid #597792;border-radius:18px;box-shadow:0 8px 34px #041a3444;padding:18px;z-index:1000;font-size:14px;line-height:1.55}
+        #usageChoice[hidden]{display:none}
+        #usageChoice a,#usageSettings{color:inherit;text-decoration:underline}
+        #usageSettings{background:transparent;border:0;font:inherit;cursor:pointer;padding:8px}
+        #usageChoice div{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+        #usageChoice button{font:inherit;cursor:pointer;border:1px solid #81a2b8;border-radius:22px;min-height:44px;background:#214767;color:white;padding:6px 16px;flex:auto}
+        #usageChoice button:hover,#usageChoice button:focus-visible{background:#396787}
+    </style>
+    <aside id="usageChoice" aria-label="Analytics preferences" hidden>
+        <strong>Help improve Atmos?</strong>
+        <p>With your permission, Google Analytics uses cookies to measure visits, scrolling and link clicks. Weather works either way. Change your choice in Analytics settings below. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a></p>
+        <div><button type="button" id="usageNo">Decline</button><button type="button" id="usageYes">Allow analytics</button></div>
+    </aside>
+    <script>
+    (() => {
+        const id = 'G-X96PSDW4ZC', key = 'atmos_analytics_v1';
+        const panel = document.getElementById('usageChoice');
+        const settings = document.getElementById('usageSettings');
+        let choice, started = false;
+        try { choice = localStorage.getItem(key); } catch {}
+        function start() {
+            if (started) return;
+            started = true;
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){ window.dataLayer.push(arguments); }
+            gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+            gtag('js',new Date());
+            gtag('config',id,{
+                cookie_prefix:'atmos',cookie_path:'/live-weather-time/',cookie_domain:'none',
+                page_title:'Atmos Weather',page_location:location.origin+location.pathname,
+                allow_google_signals:false,allow_ad_personalization_signals:false
+            });
+            const tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+            document.head.appendChild(tag);
+        }
+        function choose(allowed) {
+            choice = allowed ? 'yes' : 'no';
+            try { localStorage.setItem(key,choice); } catch {}
+            panel.hidden = true;
+            window['ga-disable-'+id] = !allowed;
+            if (allowed) start();
+            else {
+                for (const pair of document.cookie.split(';')) {
+                    const name = pair.trim().split('=')[0];
+                    if (/^atmos_+ga(?:_|$)/.test(name)) document.cookie = name+'=; Max-Age=0; Path=/live-weather-time/; Secure';
+                }
+                if (started) location.reload();
+            }
+        }
+        settings.onclick = () => { panel.hidden = false; document.getElementById('usageNo').focus(); };
+        document.getElementById('usageYes').onclick = () => choose(true);
+        document.getElementById('usageNo').onclick = () => choose(false);
+        if (choice === 'yes') start();
+        else panel.hidden = choice === 'no';
+    })();
     </script>
 </body>
 </html>
