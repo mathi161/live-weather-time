@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-site-verification" content="wmy9FmDSA2VVfAx3O37nDYrHn5INT9KVtsn3jKU1OPU" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f4c81" id="themeColorMeta">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Karur weather today | Hourly rain &amp; 7-day forecast · Atmos</title>
+    <meta name="description" content="கரூர் வானிலை. Check today’s temperature, hourly rain chances and the seven-day forecast for Karur in Karur district, Tamil Nadu.">
+    <link rel="stylesheet" href="atmos-tn.css">
+<link rel="canonical" href="https://mathi161.github.io/live-weather-time/karur.html">
+</head>
+<body class="bg-clear-day">
+
+    <div class="app-shell">
+        <!-- Top Navigation & Search Bar -->
+        <header class="app-header">
+            <div class="brand-row">
+                <div class="brand-left">
+                    <div class="brand-icon glass-pill">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <a href="./" class="brand-title" style="color:inherit;text-decoration:none">Atmos</a>
+                        <p class="brand-sub">Live Weather &amp; World Time</p>
+                    </div>
+                </div>
+
+                <!-- Mobile Unit & Time Toggles -->
+                <div class="mobile-toggles">
+                    <button id="unitToggleMobile" class="btn-touch glass-pill" type="button" title="Toggle °C / °F">°C</button>
+                    <button id="timeToggleMobile" class="btn-touch glass-pill" type="button" title="Toggle 12h / 24h">12h</button>
+                </div>
+            </div>
+
+            <!-- Search Input with Autocomplete Dropdown -->
+            <div class="search-wrap">
+                <div class="search-input-row">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.3-4.3"></path>
+                    </svg>
+                    <input
+                        id="citySearchInput"
+                        class="search-input glass-pill"
+                        type="search"
+                        inputmode="search"
+                        autocomplete="off"
+                        placeholder="Search any city worldwide..."
+                    />
+                    <button id="clearSearchBtn" class="search-clear-btn hidden" type="button" aria-label="Clear search">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <path d="M18 6 6 18M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                    <div id="searchSpinner" class="search-spinner hidden" aria-hidden="true"></div>
+                </div>
+                <div id="searchDropdown" class="search-dropdown hidden"></div>
+            </div>
+
+            <!-- Desktop Controls -->
+            <div class="desktop-controls">
+                <button id="geoBtn" class="btn-touch glass-pill" type="button" title="Use High-Accuracy GPS Location">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span id="geoBtnText">My Location</span>
+                </button>
+
+                <button id="refreshBtn" class="btn-touch glass-pill" type="button" title="Refresh Weather Data" aria-label="Refresh">
+                    <svg id="refreshIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M8 16H3v5"></path>
+                    </svg>
+                </button>
+
+                <div class="segmented glass-pill">
+                    <button id="unitC" class="seg-btn active" type="button">°C</button>
+                    <button id="unitF" class="seg-btn" type="button">°F</button>
+                </div>
+
+                <div class="segmented glass-pill">
+                    <button id="time12" class="seg-btn active" type="button">12h</button>
+                    <button id="time24" class="seg-btn" type="button">24h</button>
+                </div>
+            </div>
+        </header>
+<section id="districtInfo" class="districts glass-card" data-place='{"name": "Karur", "admin1": "Tamil Nadu", "country": "India", "lat": 10.96, "lon": 78.077, "source": "preset"}'>
+<h1>Karur weather today</h1><p lang="ta">கரூர் மாவட்ட வானிலை</p>
+<p>Forecast for Karur centre. Conditions can vary across the district. <button id="otherTown" type="button" data-town="Kulithalai">Search Kulithalai instead</button></p></section><details class="districts glass-card" id="districts"><summary>Tamil Nadu weather · 38 districts</summary><nav aria-label="District forecasts"><a href="ariyalur.html">Ariyalur<small lang="ta">அரியலூர்</small></a><a href="chengalpattu.html">Chengalpattu<small lang="ta">செங்கல்பட்டு</small></a><a href="chennai.html">Chennai<small lang="ta">சென்னை</small></a><a href="coimbatore.html">Coimbatore<small lang="ta">கோயம்புத்தூர்</small></a><a href="cuddalore.html">Cuddalore<small lang="ta">கடலூர்</small></a><a href="dharmapuri.html">Dharmapuri<small lang="ta">தருமபுரி</small></a><a href="dindigul.html">Dindigul<small lang="ta">திண்டுக்கல்</small></a><a href="erode.html">Erode<small lang="ta">ஈரோடு</small></a><a href="kallakurichi.html">Kallakurichi<small lang="ta">கள்ளக்குறிச்சி</small></a><a href="kancheepuram.html">Kancheepuram<small lang="ta">காஞ்சிபுரம்</small></a><a href="kanyakumari.html">Kanyakumari<small lang="ta">கன்னியாகுமரி</small></a><a href="karur.html">Karur<small lang="ta">கரூர்</small></a><a href="krishnagiri.html">Krishnagiri<small lang="ta">கிருஷ்ணகிரி</small></a><a href="madurai.html">Madurai<small lang="ta">மதுரை</small></a><a href="mayiladuthurai.html">Mayiladuthurai<small lang="ta">மயிலாடுதுறை</small></a><a href="nagapattinam.html">Nagapattinam<small lang="ta">நாகப்பட்டினம்</small></a><a href="namakkal.html">Namakkal<small lang="ta">நாமக்கல்</small></a><a href="nilgiris.html">Nilgiris<small lang="ta">நீலகிரி</small></a><a href="perambalur.html">Perambalur<small lang="ta">பெரம்பலூர்</small></a><a href="pudukkottai.html">Pudukkottai<small lang="ta">புதுக்கோட்டை</small></a><a href="ramanathapuram.html">Ramanathapuram<small lang="ta">இராமநாதபுரம்</small></a><a href="ranipet.html">Ranipet<small lang="ta">இராணிப்பேட்டை</small></a><a href="salem.html">Salem<small lang="ta">சேலம்</small></a><a href="sivaganga.html">Sivaganga<small lang="ta">சிவகங்கை</small></a><a href="tenkasi.html">Tenkasi<small lang="ta">தென்காசி</small></a><a href="thanjavur.html">Thanjavur<small lang="ta">தஞ்சாவூர்</small></a><a href="theni.html">Theni<small lang="ta">தேனி</small></a><a href="thiruvallur.html">Thiruvallur<small lang="ta">திருவள்ளூர்</small></a><a href="thiruvarur.html">Thiruvarur<small lang="ta">திருவாரூர்</small></a><a href="thoothukudi.html">Thoothukudi<small lang="ta">தூத்துக்குடி</small></a><a href="tiruchirappalli.html">Tiruchirappalli<small lang="ta">திருச்சிராப்பள்ளி</small></a><a href="tirunelveli.html">Tirunelveli<small lang="ta">திருநெல்வேலி</small></a><a href="tirupathur.html">Tirupathur<small lang="ta">திருப்பத்தூர்</small></a><a href="tiruppur.html">Tiruppur<small lang="ta">திருப்பூர்</small></a><a href="tiruvannamalai.html">Tiruvannamalai<small lang="ta">திருவண்ணாமலை</small></a><a href="vellore.html">Vellore<small lang="ta">வேலூர்</small></a><a href="viluppuram.html">Viluppuram<small lang="ta">விழுப்புரம்</small></a><a href="virudhunagar.html">Virudhunagar<small lang="ta">விருதுநகர்</small></a></nav></details>
+
+        <!-- Mobile GPS + Refresh Row & Quick-Switch Cities -->
+        <section style="margin-bottom: 18px;">
+            <div class="mobile-actions">
+                <button id="geoBtnMobile" class="btn-touch glass-pill btn-geo" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span id="geoBtnMobileText">Use My Location</span>
+                </button>
+                <button id="refreshBtnMobile" class="btn-touch glass-pill" type="button">
+                    <svg id="refreshIconMobile" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M8 16H3v5"></path>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+
+            <div id="quickCitiesBar" class="swipe-strip"></div>
+        </section>
+
+        <!-- Inline Status / Error Banner (with Retry & Approximate IP Fallback) -->
+        <div id="statusBanner" class="status-banner hidden" role="alert">
+            <div class="status-banner-top">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fecdd3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:1px;">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 8v4m0 4h.01"></path>
+                </svg>
+                <span id="statusBannerText">Unable to fetch weather data.</span>
+            </div>
+            <div class="status-banner-actions">
+                <button id="ipFallbackBtn" class="banner-btn primary hidden" type="button">Use Approximate IP Location</button>
+                <button id="retryBannerBtn" class="banner-btn" type="button">Retry</button>
+                <button id="closeBannerBtn" class="banner-btn" type="button">Dismiss</button>
+            </div>
+        </div>
+
+        <!-- Loading Skeleton -->
+        <div id="loadingSkeleton" class="main-stack">
+            <div class="hero-grid">
+                <div class="glass-card skel-hero skeleton"></div>
+                <div class="glass-card skel-clock skeleton"></div>
+            </div>
+            <div class="metrics-grid">
+                <div class="glass-card skel-metric skeleton"></div>
+                <div class="glass-card skel-metric skeleton"></div>
+                <div class="glass-card skel-metric skeleton"></div>
+                <div class="glass-card skel-metric skeleton"></div>
+                <div class="glass-card skel-metric skeleton"></div>
+                <div class="glass-card skel-metric skeleton"></div>
+            </div>
+        </div>
+
+        <!-- Main Weather & Time Content -->
+        <main id="mainContent" class="main-stack hidden">
+            <!-- Row 1: Hero Weather + Live Local Clock -->
+            <div class="hero-grid">
+                <section class="glass-card card-pad">
+                    <div class="hero-top">
+                        <div style="min-width: 0;">
+                            <div class="city-title-row">
+                                <h2 id="cityName" class="fluid-city truncate">--</h2>
+                                <button id="pinCityBtn" class="pin-btn glass-pill" type="button" title="Pin or unpin city">
+                                    <svg id="pinIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                                    </svg>
+                                    <span id="pinText">Pin</span>
+                                </button>
+                            </div>
+                            <p id="cityRegion" class="city-region truncate">--</p>
+                            <!-- Location Coordinates & Accuracy Verification Pill -->
+                            <div class="loc-badge-row">
+                                <span id="coordPill" class="loc-pill tabular-nums">--°, --°</span>
+                                <span id="sourcePill" class="loc-pill hidden">GPS</span>
+                            </div>
+                        </div>
+                        <span id="lastUpdatedText" class="updated-text">Updated --</span>
+                    </div>
+
+                    <div class="hero-body">
+                        <div class="temp-row">
+                            <div id="heroWeatherIcon" class="hero-icon"></div>
+                            <div style="min-width: 0;">
+                                <div id="currentTemp" class="fluid-temp tabular-nums">--°</div>
+                                <p id="weatherCondition" class="condition-text truncate">--</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-stats">
+                            <div class="stat-cell">
+                                <span class="stat-label">Feels like</span>
+                                <span id="feelsLikeTemp" class="stat-val tabular-nums">--°</span>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-label">High / Low</span>
+                                <span id="highLowTemp" class="stat-val tabular-nums">--° / --°</span>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-label">Precip</span>
+                                <span id="currentPrecip" class="stat-val tabular-nums">0 mm</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="glass-card card-pad clock-card">
+                    <div class="clock-header">
+                        <span class="section-kicker">Local Time</span>
+                        <span id="dayNightBadge" class="day-badge is-day">
+                            <span class="dot" style="background:#fcd34d;"></span>
+                            Daytime
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="clock-digits-row">
+                            <div id="liveClockTime" class="fluid-clock tabular-nums">--:--:--</div>
+                            <span id="liveClockPeriod" class="clock-period"></span>
+                        </div>
+                        <p id="liveClockDate" class="clock-date">--</p>
+                    </div>
+
+                    <div class="clock-footer">
+                        <div class="tz-left">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; opacity:0.7;">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                            </svg>
+                            <span id="timezoneName" class="truncate">--</span>
+                        </div>
+                        <span id="utcOffset" class="utc-chip">--</span>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Row 2: 6 Detailed Metrics -->
+            <section class="glass-card card-pad" id="outlook" aria-labelledby="outlookTitle">
+                <div class="outlook-top">
+                    <h3 id="outlookTitle" class="section-kicker">Rain chance · Next 12 hours</h3>
+                    <div class="outlook-options" aria-label="Forecast language" role="group">
+                        <button type="button" data-lang="en" lang="en">English</button>
+                        <button type="button" data-lang="ta" lang="ta">தமிழ்</button>
+                    </div>
+                </div>
+                <p id="outlookSummary" aria-live="polite"></p>
+                <p id="outlookDetail"></p>
+                <ol id="outlookChart"></ol>
+            </section>
+
+            <section class="metrics-grid">
+                <div class="glass-card metric-card">
+                    <div class="metric-head">
+                        <span>Humidity</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2">
+                            <path d="M12 3.25C12 3.25 6 10.25 6 14.5a6 6 0 0 0 12 0c0-4.25-6-11.25-6-11.25z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div id="metricHumidity" class="metric-val tabular-nums">--%</div>
+                        <p id="metricHumidityDesc" class="metric-sub">--</p>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card">
+                    <div class="metric-head">
+                        <span>Wind</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round">
+                            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div id="metricWind" class="metric-val tabular-nums">--</div>
+                        <p id="metricWindDir" class="metric-sub">--</p>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card">
+                    <div class="metric-head">
+                        <span>UV Index</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div id="metricUV" class="metric-val tabular-nums">--</div>
+                        <p id="metricUVLabel" class="metric-sub">--</p>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card">
+                    <div class="metric-head">
+                        <span>Pressure</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div id="metricPressure" class="metric-val tabular-nums">--</div>
+                        <p class="metric-sub">hPa (Surface)</p>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card">
+                    <div class="metric-head">
+                        <span>Cloud Cover</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div id="metricClouds" class="metric-val tabular-nums">--%</div>
+                        <p id="metricCloudsDesc" class="metric-sub">--</p>
+                    </div>
+                </div>
+
+                <div class="glass-card metric-card">
+                    <div class="metric-head">
+                        <span>Sun Cycle</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fdba74" stroke-width="2" stroke-linecap="round">
+                            <path d="M12 2v4m-7.07 2.93 2.83 2.83m11.31-2.83-2.83 2.83M3 18h18M7 18a5 5 0 0 1 10 0"></path>
+                        </svg>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <div class="sun-row">
+                            <span style="color:rgba(255,255,255,0.68);">Rise</span>
+                            <span id="metricSunrise" class="tabular-nums" style="font-weight:600;">--:--</span>
+                        </div>
+                        <div class="sun-row">
+                            <span style="color:rgba(255,255,255,0.68);">Set</span>
+                            <span id="metricSunset" class="tabular-nums" style="font-weight:600;">--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Row 3: Next 24 Hours Forecast -->
+            <section class="glass-card card-pad">
+                <div class="section-head">
+                    <h3 class="section-kicker">Next 24 Hours</h3>
+                    <span class="section-hint">Swipe &rarr;</span>
+                </div>
+                <div id="hourlyContainer" class="swipe-strip"></div>
+            </section>
+
+            <!-- Row 4: 7-Day Forecast -->
+            <section class="glass-card card-pad">
+                <div class="section-head">
+                    <h3 class="section-kicker">7-Day Forecast</h3>
+                    <span class="section-hint">Min / Max Range</span>
+                </div>
+                <div id="dailyContainer" class="daily-list"></div>
+            </section>
+        </main>
+
+        <section class="districts glass-card"><h2>Nearby forecasts</h2><nav><a href="namakkal.html">Namakkal<small lang="ta">நாமக்கல்</small></a><a href="erode.html">Erode<small lang="ta">ஈரோடு</small></a><a href="dindigul.html">Dindigul<small lang="ta">திண்டுக்கல்</small></a><a href="./">Atmos home →</a></nav></section>
+        <footer class="app-footer">
+            <p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> &bull; Reverse Geocoding by BigDataCloud &amp; OSM</p>
+            <p>Live clocks powered by IANA Timezone Database</p>
+            <button type="button" id="usageSettings">Analytics settings</button>
+        </footer>
+    </div>
+
+    <script src="atmos-tn.js"></script>
+
+    <style>
+        #usageChoice {position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(94vw,660px);max-height:65vh;overflow:auto;background:#102c47;color:white;border:1px solid #597792;border-radius:18px;box-shadow:0 8px 34px #041a3444;padding:18px;z-index:1000;font-size:14px;line-height:1.55}
+        #usageChoice[hidden]{display:none}
+        #usageChoice a,#usageSettings{color:inherit;text-decoration:underline}
+        #usageSettings{background:transparent;border:0;font:inherit;cursor:pointer;padding:8px}
+        #usageChoice div{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+        #usageChoice button{font:inherit;cursor:pointer;border:1px solid #81a2b8;border-radius:22px;min-height:44px;background:#214767;color:white;padding:6px 16px;flex:auto}
+        #usageChoice button:hover,#usageChoice button:focus-visible{background:#396787}
+    </style>
+    <aside id="usageChoice" aria-label="Analytics preferences" hidden>
+        <strong>Help improve Atmos?</strong>
+        <p>With your permission, Google Analytics uses cookies to measure visits, scrolling and link clicks. Weather works either way. Change your choice in Analytics settings below. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a></p>
+        <div><button type="button" id="usageNo">Decline</button><button type="button" id="usageYes">Allow analytics</button></div>
+    </aside>
+    <script>
+    (() => {
+        const id = 'G-X96PSDW4ZC', key = 'atmos_analytics_v1';
+        const panel = document.getElementById('usageChoice');
+        const settings = document.getElementById('usageSettings');
+        let choice, started = false;
+        try { choice = localStorage.getItem(key); } catch {}
+        function start() {
+            if (started) return;
+            started = true;
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){ window.dataLayer.push(arguments); }
+            gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+            gtag('js',new Date());
+            gtag('config',id,{
+                cookie_prefix:'atmos',cookie_path:'/live-weather-time/',cookie_domain:'none',
+                page_title:'Atmos Weather',page_location:location.origin+location.pathname,
+                allow_google_signals:false,allow_ad_personalization_signals:false
+            });
+            const tag = document.createElement('script');
+            tag.async = true;
+            tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+            document.head.appendChild(tag);
+        }
+        function choose(allowed) {
+            choice = allowed ? 'yes' : 'no';
+            try { localStorage.setItem(key,choice); } catch {}
+            panel.hidden = true;
+            window['ga-disable-'+id] = !allowed;
+            if (allowed) start();
+            else {
+                for (const pair of document.cookie.split(';')) {
+                    const name = pair.trim().split('=')[0];
+                    if (/^atmos_+ga(?:_|$)/.test(name)) document.cookie = name+'=; Max-Age=0; Path=/live-weather-time/; Secure';
+                }
+                if (started) location.reload();
+            }
+        }
+        settings.onclick = () => { panel.hidden = false; document.getElementById('usageNo').focus(); };
+        document.getElementById('usageYes').onclick = () => choose(true);
+        document.getElementById('usageNo').onclick = () => choose(false);
+        if (choice === 'yes') start();
+        else panel.hidden = choice === 'no';
+    })();
+    </script>
+</body>
+</html>
