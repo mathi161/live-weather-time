@@ -355,6 +355,7 @@
                 async (pos) => {
                     const lat = pos.coords.latitude;
                     const lon = pos.coords.longitude;
+                    districtSort.fromGPS(lat, lon);
                     const accuracy = typeof pos.coords.accuracy === 'number' ? Math.round(pos.coords.accuracy) : null;
 
                     const place = await reverseGeocode(lat, lon);
@@ -1011,3 +1012,226 @@
             });
         });
     
+const districtCentres = {
+  "ariyalur.html": [
+    11.14,
+    79.08
+  ],
+  "chengalpattu.html": [
+    12.69,
+    79.98
+  ],
+  "chennai.html": [
+    13.0827,
+    80.2707
+  ],
+  "coimbatore.html": [
+    11.0168,
+    76.9558
+  ],
+  "cuddalore.html": [
+    11.745,
+    79.768
+  ],
+  "dharmapuri.html": [
+    12.122,
+    78.158
+  ],
+  "dindigul.html": [
+    10.367,
+    77.98
+  ],
+  "erode.html": [
+    11.342,
+    77.728
+  ],
+  "kallakurichi.html": [
+    11.738,
+    78.96
+  ],
+  "kancheepuram.html": [
+    12.835,
+    79.704
+  ],
+  "kanyakumari.html": [
+    8.18,
+    77.412
+  ],
+  "karur.html": [
+    10.96,
+    78.077
+  ],
+  "krishnagiri.html": [
+    12.52,
+    78.214
+  ],
+  "madurai.html": [
+    9.925,
+    78.12
+  ],
+  "mayiladuthurai.html": [
+    11.102,
+    79.652
+  ],
+  "nagapattinam.html": [
+    10.767,
+    79.843
+  ],
+  "namakkal.html": [
+    11.219,
+    78.167
+  ],
+  "nilgiris.html": [
+    11.41,
+    76.695
+  ],
+  "perambalur.html": [
+    11.234,
+    78.88
+  ],
+  "pudukkottai.html": [
+    10.38,
+    78.82
+  ],
+  "ramanathapuram.html": [
+    9.37,
+    78.83
+  ],
+  "ranipet.html": [
+    12.925,
+    79.333
+  ],
+  "salem.html": [
+    11.665,
+    78.146
+  ],
+  "sivaganga.html": [
+    9.844,
+    78.48
+  ],
+  "tenkasi.html": [
+    8.96,
+    77.315
+  ],
+  "thanjavur.html": [
+    10.787,
+    79.137
+  ],
+  "theni.html": [
+    10.01,
+    77.477
+  ],
+  "thiruvallur.html": [
+    13.144,
+    79.907
+  ],
+  "thiruvarur.html": [
+    10.773,
+    79.637
+  ],
+  "thoothukudi.html": [
+    8.765,
+    78.134
+  ],
+  "tiruchirappalli.html": [
+    10.79,
+    78.705
+  ],
+  "tirunelveli.html": [
+    8.727,
+    77.695
+  ],
+  "tirupathur.html": [
+    12.496,
+    78.57
+  ],
+  "tiruppur.html": [
+    11.108,
+    77.341
+  ],
+  "tiruvannamalai.html": [
+    12.225,
+    79.074
+  ],
+  "vellore.html": [
+    12.9165,
+    79.1325
+  ],
+  "viluppuram.html": [
+    11.94,
+    79.49
+  ],
+  "virudhunagar.html": [
+    9.586,
+    77.957
+  ]
+};
+function districtKm(lat,lon,[y,x]) {
+    const r = Math.PI/180;
+    const h = Math.sin((y-lat)*r/2)**2 + Math.cos(lat*r)*Math.cos(y*r)*Math.sin((x-lon)*r/2)**2;
+    return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+
+const districtSort = (() => {
+    const box = document.getElementById('districts');
+    const nav = box.querySelector('nav');
+    const links = Array.from(nav.querySelectorAll('a'));
+    const controls = document.createElement('div');
+    controls.innerHTML = '<div class="sort-row" role="group" aria-label="Sort districts"><button type="button" aria-pressed="false">Nearest first</button><button type="button" aria-pressed="true">A–Z</button></div><p class="sort-note" role="status"></p>';
+    nav.before(controls);
+    const [near,alpha] = controls.querySelectorAll('button');
+    const note = controls.querySelector('p');
+    const hint = 'Use your location to see the closest districts first.';
+    note.textContent = hint;
+    let sequence = 0;
+    function show(origin, message) {
+        sequence++;
+        near.disabled = false;
+        near.setAttribute('aria-pressed',String(!!origin));
+        alpha.setAttribute('aria-pressed',String(!origin));
+        note.textContent = message;
+        const items = links.map(link => ({
+            link, km: origin ? districtKm(...origin,districtCentres[link.getAttribute('href')]) : 0
+        }));
+        if (origin) items.sort((a,b) => a.km-b.km);
+        items.forEach(({link,km},i) => {
+            link.querySelector('.km')?.remove();
+            link.classList.toggle('closest',!!origin && i===0);
+            if (origin) {
+                const distance = document.createElement('span');
+                distance.className = 'km';
+                distance.textContent = (i===0?'Closest · ':'') + (km<1?'<1':Math.round(km))+' km';
+                link.append(distance);
+            }
+            nav.append(link);
+        });
+    }
+    function fromGPS(lat,lon) {
+        show([lat,lon],'Approximate straight-line distances from you to each district’s forecast town.');
+    }
+    function locate() {
+        const id = ++sequence;
+        near.disabled = true;
+        note.textContent = 'Finding your location…';
+        const fail = err => {
+            if (id===sequence) show(null,err?.code===1
+                ? 'Location blocked. Allow location in your browser to sort by distance.'
+                : 'Location unavailable. Showing districts A–Z. Try again later.');
+        };
+        try {
+            navigator.geolocation.getCurrentPosition(({coords}) => {
+                if (id===sequence) fromGPS(coords.latitude,coords.longitude);
+            },fail,{timeout:10000,maximumAge:120000});
+        } catch { fail(); }
+    }
+    near.onclick = locate;
+    alpha.onclick = () => show(null,hint);
+    box.addEventListener('toggle',async () => {
+        if (!box.open || sequence) return;
+        try {
+            const p = await navigator.permissions.query({name:'geolocation'});
+            if (box.open && !sequence && p.state==='granted') locate();
+        } catch { /* Browsers without permission queries use the button. */ }
+    });
+    return {fromGPS};
+})();

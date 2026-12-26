@@ -998,3 +998,19 @@
 .districts h1{font-size:clamp(18px,3vw,24px);overflow-wrap:anywhere}
 .districts p{font-size:14px;margin-top:5px}
 .districts button{background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
+
+/* Keep the two languages together on each tile. */
+.districts nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){.districts nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){.districts nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1020px){#districts nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1250px){#districts nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.districts nav a{min-width:0;font-size:15px;font-weight:600;border:1px solid #ffffff24}
+.districts nav small{font-weight:400;opacity:.92}
+.districts .sort-row{display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
+.districts .sort-row button{border-radius:24px;min-height:44px;font-weight:600;font-size:14px;padding:7px 16px;text-decoration:none;border:1px solid #ffffff55;background:#07284666}
+.districts .sort-row button[aria-pressed=true]{background:#e0f6ff;color:#0b3956}
+#districts .sort-note{font-size:13px}
+#districts .km{display:block;font-size:12px;color:#fff3be;margin-top:4px}
+#districts .closest{border-color:#ffdc85;background:#07284699}
+@media(max-width:460px){.districts{padding:12px 10px}.districts nav a{padding:9px 6px;font-size:clamp(12px,3.55vw,15px)}.districts nav small{font-size:11px}}
