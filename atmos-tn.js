@@ -1,5 +1,4 @@
-
-        /**
+/**
          * =====================================================================
          * ATMOS — Self-Contained, Brave-Mobile-Hardened Live Weather & Time App
          * =====================================================================
@@ -322,7 +321,7 @@
             geoBtn.disabled = active;
             geoBtnMobile.disabled = active;
             geoBtnText.textContent = active ? 'Locating GPS...' : 'My Location';
-            geoBtnMobileText.textContent = active ? 'Locating GPS...' : 'Use My Location';
+            geoBtnMobileText.textContent = active ? 'Locating GPS...' : 'My Location';
         }
 
         /**
@@ -471,11 +470,6 @@
                 const saved = hit ? hit.saved : Date.now();
                 if (!hit && allowed) saveForecast(url,data,saved);
                 state.currentCity = { ...city };
-                const panel = document.getElementById('districtInfo');
-                if (panel) {
-                    const origin = JSON.parse(panel.dataset.place);
-                    panel.hidden = origin.lat !== city.lat || origin.lon !== city.lon;
-                }
                 state.weatherData = splitDays(data);
                 state.currentCity.timezone = data.timezone || 'UTC';
                 state.currentCity.utcOffsetSeconds = data.utc_offset_seconds ?? 0;
@@ -597,20 +591,6 @@
                 box.id='dayBrief';
                 box.className='glass-card card-pad';
                 document.getElementById('outlook').before(box);
-                const style=document.createElement('style');
-                style.textContent=`
-                    #dayBrief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.24fr);gap:24px;align-items:center}
-                    #dayBrief h3{font-size:16px;line-height:1.5}
-                    #dayBrief strong{font-size:clamp(22px,3vw,30px);display:block;margin:7px 0}
-                    #dayBrief p{font-size:13px;line-height:1.55;opacity:.93}
-                    #dayBrief table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:5px 0}
-                    #dayBrief th,#dayBrief td{padding:6px 1px;text-align:right;border-bottom:1px solid #ffffff32}
-                    #dayBrief th:first-child{text-align:left}
-                    #dayBrief th{font-size:12px;font-weight:500}
-                    #dayBrief td b{color:#ffebaa}
-                    @media(max-width:720px){#dayBrief{grid-template-columns:minmax(0,1fr);gap:16px}#dayBrief th{font-size:clamp(10px,3vw,12px)}}
-                `;
-                document.head.append(style);
             }
             box.lang=outlookLang;
             box.innerHTML=`<div><h3>${title}</h3><strong>${outlook}</strong><p>${note}</p></div>
@@ -923,7 +903,7 @@
             const bar = document.getElementById('quickCitiesBar');
             bar.innerHTML = state.savedCities.map((city, idx) => {
                 const isActive = Math.abs(city.lat - state.currentCity.lat) < 0.05 && Math.abs(city.lon - state.currentCity.lon) < 0.05;
-                return `<button type="button" data-city-index="${idx}" class="city-chip snap-item ${isActive ? 'active' : 'glass-pill'}">${city.name}</button>`;
+                return `<button type="button" data-city-index="${idx}" class="city-chip snap-item ${isActive ? 'active' : 'glass-pill'}">${escapeText(city.name)}</button>`;
             }).join('');
 
             bar.querySelectorAll('.city-chip').forEach(btn => {
@@ -965,7 +945,7 @@
                 );
 
                 if (!data.results || data.results.length === 0) {
-                    dropdown.innerHTML = `<div style="padding:14px 16px; font-size:0.875rem; color:rgba(255,255,255,0.65);">No cities found for "${query}"</div>`;
+                    dropdown.innerHTML = `<div style="padding:14px 16px; font-size:0.875rem; color:rgba(255,255,255,0.65);">No cities found for "${escapeText(query)}"</div>`;
                     dropdown.classList.remove('hidden');
                     return;
                 }
@@ -973,8 +953,8 @@
                 dropdown.innerHTML = data.results.map((item, idx) => `
                     <button type="button" class="search-item" data-result-idx="${idx}">
                         <div style="min-width:0;">
-                            <div class="truncate" style="font-size:0.9rem; font-weight:600;">${item.name}</div>
-                            <div class="truncate" style="font-size:0.75rem; color:rgba(255,255,255,0.65);">${[item.admin1, item.country].filter(Boolean).join(', ')}</div>
+                            <div class="truncate" style="font-size:0.9rem; font-weight:600;">${escapeText(item.name)}</div>
+                            <div class="truncate" style="font-size:0.75rem; color:rgba(255,255,255,0.65);">${escapeText([item.admin1, item.country].filter(Boolean).join(', '))}</div>
                         </div>
                         <span style="font-size:0.7rem; font-family:monospace; color:rgba(255,255,255,0.5); flex-shrink:0;">${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}</span>
                     </button>
@@ -1075,6 +1055,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             initEventListeners();
+            initDistrictMenu();
             updateUnitAndTimeButtons();
             renderQuickCities();
             const district = document.getElementById('districtInfo');
@@ -1108,93 +1089,69 @@
             Gingee:[12.252,79.418], Sivakasi:[9.454,77.802]
         };
 
-        function compactDistrictHeader(panel,link) {
-            const picker = document.getElementById('districts');
-            const note = link.parentElement;
-            if (!picker || !note) return;
-            const bar = document.createElement('div');
-            bar.className = 'district-bar';
-            panel.before(bar);
-            bar.append(panel,picker);
-            const titles = document.createElement('div');
-            const info = document.createElement('details');
-            const label = document.createElement('summary');
-            label.textContent = 'ⓘ';
-            label.setAttribute('aria-label','Forecast area');
-            label.title = 'Forecast area';
-            info.append(label);
-            titles.append(panel.querySelector('h1'),panel.querySelector('p[lang="ta"]'));
-            link.removeAttribute('style');
-            link.className = 'town-shortcut';
-            link.setAttribute('aria-label',link.textContent);
-            link.textContent = link.textContent.replace(/^View /,'').replace(/ weather$/,'') + ' →';
-            panel.append(titles,info,link);
-            info.append(note);
-            picker.querySelector('summary').textContent = 'Tamil Nadu';
-            picker.querySelector('summary').setAttribute('aria-label','Tamil Nadu districts');
-            const style = document.createElement('style');
-            style.textContent = `
-            .district-bar{display:flex;width:fit-content;max-width:100%;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 14px;padding:8px 12px;border-radius:17px;background:#0c3156d9;border:1px solid #c9ebff38}
-            .district-bar .districts{background:none;border:0;margin:0;padding:0;box-shadow:none;transform:none;backdrop-filter:none;min-width:0}
-            .district-bar #districtInfo:not([hidden]){display:flex;align-items:center;gap:8px;flex:0 1 auto}
-            .district-bar h1{font-size:clamp(17px,2vw,21px);line-height:1.3}
-            .district-bar p{font-size:13px;color:#d4e6f6;margin:2px 0 0;line-height:1.5}
-            .district-bar #districtInfo>div{min-width:0}
-            .district-bar #districtInfo summary{font:20px system-ui;list-style:none;display:grid;place-items:center;height:40px;width:36px;color:#bfeaff}
-            .district-bar summary::-webkit-details-marker{display:none}
-            .district-bar #districtInfo details[open]{flex:1 1 100%;order:4;display:flex;align-items:center}
-            .district-bar #districtInfo:has(details[open]){flex-wrap:wrap}
-            .district-bar #districtInfo details[open] summary{float:left}
-            .district-bar #districtInfo a,.district-bar #districts>summary{display:flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:7px 14px;font-size:14px;font-weight:600;border:1px solid #ffffff40;border-radius:22px;background:#ffffff13;text-decoration:none;line-height:1.35}
-            .district-bar #districts>summary{background:#d9f4ff;color:#103453;gap:10px;width:fit-content}
-            .district-bar #districts>summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
-            .district-bar #districts[open]>summary:after{transform:translateY(2px) rotate(225deg)}
-            .district-bar:has(#districts[open]){width:100%}
-            .district-bar #districts[open]{flex-basis:100%}
-            .district-bar #districtInfo a{flex-shrink:0}
-            .district-bar #districtInfo details[open] p{max-width:58ch}
-            .district-bar #districtInfo[hidden]{display:none}
-            .district-bar #districtInfo a:hover{background:#ffffff30}
-            @media(max-width:760px){
-              .district-bar{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-              .district-bar #districtInfo:not([hidden]){display:contents}
-              .district-bar #districtInfo>div{grid-row:1;grid-column:1/-1;padding-right:40px}
-              .district-bar #districtInfo details{grid-row:1;grid-column:2;justify-self:end}
-              .district-bar #districtInfo details[open]{grid-row:2;grid-column:1/-1;justify-self:stretch}
-              .district-bar #districtInfo a{margin:0;overflow-wrap:anywhere}
-              .district-bar #districtInfo:has(details[open])>div{padding-right:0}
-              .district-bar #districtInfo[hidden]+#districts{justify-self:start}
-              .district-bar #districtInfo a,.district-bar #districts>summary{font-size:13px;padding:6px 9px;min-height:44px}
-              .district-bar #districts[open],.district-bar #districtInfo[hidden]+#districts{grid-column:1/-1}
-            }`;
-            document.head.append(style);
-        }
 
-        function districtStart(panel, button, url) {
-            const centre = JSON.parse(panel.dataset.place);
-            const name = button?.dataset.town;
-            if (!Object.hasOwn(townPoints, name)) return centre;
-            const slug = name.toLowerCase();
-            const townView = url.searchParams.get('town') === slug;
-            const link = document.createElement('a');
-            link.style.cssText = 'display:inline-block;padding:0;background:none;text-decoration:underline;text-underline-offset:3px';
-            if (townView) url.searchParams.delete('town');
-            else url.searchParams.set('town',slug);
-            link.href = url.href;
-            link.textContent = 'View ' + (townView ? centre.name : name) + ' weather';
-            button.replaceWith(link);
-            if (!townView) { compactDistrictHeader(panel,link); return centre; }
-
-            const [lat,lon] = townPoints[name];
-            const town = {...centre,name,lat,lon};
-            panel.dataset.place = JSON.stringify(town);
-            panel.querySelector('h1').textContent = name + ' weather today';
-            link.parentElement.replaceChildren('Forecast for ' + name + ', Tamil Nadu. ',link);
-            document.title = name + ' Weather Today | Hourly Rain & 7-Day Forecast · Atmos';
-            compactDistrictHeader(panel,link);
-            return town;
-        }
-
+function escapeText(value) {
+    const node = document.createElement('span');
+    node.textContent = value;
+    return node.innerHTML;
+}
+function initDistrictMenu() {
+    const popup = document.getElementById('tnDistrictPopover');
+    const buttons = [...document.querySelectorAll('.tn-trigger-btn')];
+    const dismiss = document.getElementById('tnPopoverClose');
+    const hover = matchMedia('(hover:hover) and (pointer:fine)');
+    let trigger, pinned = false, timer;
+    function setOpen(button) {
+        clearTimeout(timer);
+        trigger = button;
+        popup.classList.toggle('hidden', !button);
+        buttons.forEach(b => b.setAttribute('aria-expanded', String(b === button)));
+        if (button) document.getElementById('districts').open = true;
+        else pinned = false;
+    }
+    function dismissMenu() {
+        const previous = trigger;
+        setOpen(null);
+        previous?.focus({preventScroll:true});
+    }
+    function leave() {
+        if (!pinned) timer = setTimeout(() => setOpen(null), 240);
+    }
+    buttons.forEach(button => {
+        button.addEventListener('click', event => {
+            if (pinned && trigger === button) return setOpen(null);
+            pinned = true;
+            setOpen(button);
+            if (!event.detail) dismiss.focus({preventScroll:true});
+        });
+        button.addEventListener('mouseenter', () => { if (hover.matches) setOpen(button); });
+        button.addEventListener('mouseleave', leave);
+    });
+    popup.addEventListener('mouseenter', () => clearTimeout(timer));
+    popup.addEventListener('mouseleave', leave);
+    dismiss.addEventListener('click', dismissMenu);
+    function outside(event) {
+        if (trigger && !popup.contains(event.target) && !buttons.some(b => b.contains(event.target))) setOpen(null);
+    }
+    document.addEventListener('click', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', e => { if (trigger && e.key === 'Escape') dismissMenu(); });
+}
+function districtStart(panel, link, url) {
+    const centre = JSON.parse(panel.dataset.place);
+    const name = link.dataset.town;
+    if (!Object.hasOwn(townPoints,name) || url.searchParams.get('town') !== name.toLowerCase()) return centre;
+    const [lat,lon] = townPoints[name];
+    const town = {...centre,name,lat,lon};
+    panel.dataset.place = JSON.stringify(town);
+    panel.querySelector('h1').textContent = name + ' weather today';
+    document.title = name + ' Weather Today | Hourly Rain & 7-Day Forecast · Atmos';
+    url.searchParams.delete('town');
+    link.href = url.href;
+    link.textContent = centre.name + ' →';
+    link.setAttribute('aria-label','View ' + centre.name + ' weather');
+    return town;
+}
 const districtCentres = {
   "ariyalur.html": [
     11.14,
@@ -1357,11 +1314,6 @@ function districtKm(lat,lon,[y,x]) {
 
 const districtSort = (() => {
     const box = document.getElementById('districts');
-    if (!document.getElementById('districtInfo')) {
-        box.style.width='fit-content';
-        box.style.maxWidth='100%';
-        box.addEventListener('toggle',()=>{box.style.width=box.open?'100%':'fit-content';});
-    }
     const nav = box.querySelector('nav');
     const links = Array.from(nav.querySelectorAll('a'));
     const controls = document.createElement('div');
@@ -1379,7 +1331,7 @@ const districtSort = (() => {
         alpha.setAttribute('aria-pressed',String(!origin));
         note.textContent = message;
         const items = links.map(link => ({
-            link, km: origin ? districtKm(...origin,districtCentres[link.getAttribute('href')]) : 0
+            link, km: origin ? districtKm(...origin, districtCentres[link.dataset.slug || link.getAttribute('href').split('/').pop()]) : 0
         }));
         if (origin) items.sort((a,b) => a.km-b.km);
         items.forEach(({link,km},i) => {
@@ -1423,3 +1375,5 @@ const districtSort = (() => {
     });
     return {fromGPS};
 })();
+
+        
