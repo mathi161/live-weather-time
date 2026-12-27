@@ -70,7 +70,6 @@
         .bg-fog         { background: linear-gradient(135deg, #374151 0%, #4b5563 50%, #6b7280 100%); }
 
         /* Glassmorphism Surfaces */
-        #mainContent > .hero-grid,
         .glass-card {
             background: rgba(255, 255, 255, 0.11);
             backdrop-filter: blur(16px);
@@ -1016,111 +1015,144 @@
 #districts .closest{border-color:#ffdc85;background:#07284699}
 @media(max-width:460px){.districts{padding:12px 10px}.districts nav a{padding:9px 6px;font-size:clamp(12px,3.55vw,15px)}.districts nav small{font-size:11px}}
 
-/* Current conditions and local time share one surface. */
-#mainContent > .hero-grid {
-    gap: 0;
-    min-width: 0;
-    grid-template-columns: minmax(0,1fr);
+/* Shared dashboard geometry and colour */
+#mainContent {
+    --gap: 16px;
+    --pad: 22px;
+    --muted: #d4e6f6;
+    --panel: linear-gradient(118deg,rgba(12,49,86,.89),rgba(14,57,95,.83));
+    gap:var(--gap);
+    font-variant-numeric:tabular-nums;
 }
-#mainContent .hero-grid > .glass-card {
-    min-width: 0;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    transform: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+#mainContent .glass-card, #mainContent #dayBrief > div {
+    min-width:0;
+    border:1px solid #c9ebff38;
+    border-radius:20px;
+    padding:var(--pad);
+    background:var(--panel);
+    box-shadow:0 5px 16px #051d3817;
+    transform:none;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
 }
-#mainContent .hero-grid > .clock-card {
-    border-top: 1px solid #ffffff38;
-    gap: 12px;
+#mainContent .section-kicker, #mainContent .metric-head, #mainContent #dayBrief h3 {
+    font-size:15px;
+    line-height:1.4;
+    font-weight:600;
+    color:#e2f2ff;
+    letter-spacing:.005em;
+    text-transform:none;
+    margin:0;
 }
-.hero-grid .clock-footer {border: 0; padding-top: 0; flex-wrap: wrap}
-.hero-grid .tz-left {min-width: 0; max-width: 100%}
-.hero-grid .clock-date {margin-top: 5px}
-.hero-grid .fluid-clock {font-size: clamp(1.8rem, 8vw, 3.1rem)}
-@media(max-width: 767px) {
-    #mainContent .hero-grid > .card-pad {padding: 16px}
-    .hero-grid .hero-body {gap: 14px; margin-top: 14px}
-    .hero-grid .clock-card > div:nth-child(2) {
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 6px 16px; flex-wrap: wrap;
-    }
-    .hero-grid .clock-date {margin: 0; font-size: .875rem}
+#mainContent .metric-sub, #mainContent #dayBrief p, #mainContent .updated-text,
+#mainContent .city-region, #mainContent .clock-footer, #mainContent .stat-label,
+#mainContent .daily-cond, #mainContent #outlookDetail {
+    color:var(--muted); opacity:1; font-size:13px; line-height:1.5;
 }
-@media(min-width: 768px) {
-    #mainContent > .hero-grid {grid-template-columns: minmax(0, 7fr) minmax(0, 5fr)}
-    #mainContent .hero-grid > .clock-card {
-        border-top: 0;
-        border-left: 1px solid #ffffff38;
-    }
-    .hero-grid .fluid-clock {font-size: clamp(2.1rem, 4.25vw, 3.4rem)}
-}
-@media(min-width: 768px) and (max-width: 1010px) {
-    .hero-grid .hero-body {flex-direction: column; align-items: stretch}
-    .hero-grid .hero-stats {grid-template-columns: repeat(3,1fr); padding: 10px}
-    .hero-grid .stat-cell {flex-direction: column; text-align: center}
-    .hero-grid .card-pad {padding: 20px}
-}
+#mainContent .metrics-grid {gap:var(--gap);grid-auto-rows:1fr}
+#mainContent .metric-card {gap:12px}
+#mainContent .metric-val {font-size:clamp(22px,2vw,27px);letter-spacing:-.02em}
+#mainContent .metric-head svg {width:20px;height:20px;opacity:1}
+#mainContent .sun-row {font-size:14px}
+#mainContent .hour-card {border-radius:14px;background:#ffffff0e;border:1px solid #ffffff1c}
+#mainContent .hour-card.now {background:#7cdfff26;border-color:#92deff91}
+#mainContent .daily-row {border-color:#ffffff24}
 
-/* One compact conditions card. */
+/* Read across from place to conditions to local time. */
 .conditions {
     display:grid;
-    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);
+    grid-template-columns:1.1fr 1fr 1fr 1.2fr;
+    grid-template-areas:"place weather stats clock";
     align-items:center;
-    gap:18px;
-    padding:18px 24px;
+    gap:24px;
 }
 .conditions > * {min-width:0}
-.conditions .hero-top {flex-direction:column;gap:6px}
+.conditions .hero-top {grid-area:place;flex-direction:column;gap:5px}
 .conditions .hero-top > div {width:100%}
-.conditions .fluid-city {font-size:clamp(20px,2.1vw,27px);max-width:100%}
-.conditions .city-region {margin-top:2px}
+.conditions .fluid-city {font-size:clamp(22px,2vw,28px);max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.conditions .city-region {margin-top:4px}
 .conditions .loc-badge-row {margin-top:5px}
-.conditions .pin-btn {padding:0 9px;min-height:32px}
-.conditions .clock-header,.conditions .clock-footer {justify-content:flex-start;flex-wrap:wrap;gap:6px}
-.conditions .clock-footer {padding:0;border:none;font-size:12px}
-.conditions .local-time {display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
-.conditions .fluid-clock {font-size:clamp(24px,2.6vw,34px)}
-.conditions .clock-period {font-size:14px}
-.conditions .clock-date {font-size:13px;margin-top:3px}
-.conditions .utc-chip {font-size:11px;padding:2px 5px}
-.conditions .temp-row {gap:10px;justify-content:center}
-.conditions .hero-icon {width:clamp(48px,5vw,66px);height:auto;aspect-ratio:1}
-.conditions .fluid-temp {font-size:clamp(40px,4vw,54px)}
-.conditions .condition-text {font-size:14px;white-space:normal;margin-top:2px}
-.conditions .hero-stats {min-width:0;padding:0;gap:8px;border:none;background:none}
-.conditions .stat-cell {flex-direction:row;justify-content:space-between;gap:5px}
-.conditions .stat-label {font-size:13px;color:#ffffffe0}
+.conditions .loc-pill {padding:0;border:none;background:none;font-size:12px;color:#bed8ee;font-weight:400}
+.conditions .pin-btn {padding:0 9px;min-height:32px;border-radius:20px}
+.conditions .temp-row {grid-area:weather;gap:12px;justify-content:center}
+.conditions .hero-icon {width:clamp(44px,5vw,66px);height:auto;aspect-ratio:1}
+.conditions .fluid-temp {font-size:clamp(42px,4vw,56px)}
+.conditions .condition-text {font-size:14px;white-space:normal;margin-top:4px}
+.conditions .hero-stats {grid-area:stats;grid-template-columns:1fr;min-width:0;padding:0;gap:9px;border:none;background:none}
+.conditions .stat-cell {flex-direction:row;justify-content:space-between;gap:6px}
 .conditions .stat-val {font-size:15px}
+.conditions .local-time {grid-area:clock;display:grid;gap:6px;justify-items:end;text-align:right;grid-template-columns:minmax(0,1fr)}
+.conditions .clock-header,.conditions .clock-footer,.conditions .clock-digits-row {justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.conditions .clock-footer {padding:0;border:none}
+.conditions .fluid-clock {font-size:clamp(27px,2.6vw,35px)}
+.conditions .clock-period {font-size:15px}
+.conditions .clock-date {font-size:14px;margin-top:4px}
+.conditions .utc-chip {font-size:11px;padding:2px 5px}
+
+/* Give each daily summary its own matching panel. */
+#mainContent #dayBrief {
+    padding:0; border:0; background:none; box-shadow:none;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); align-items:stretch;
+}
+#mainContent #dayBrief > div {display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+#mainContent #dayBrief strong {margin:0;letter-spacing:-.02em;font-size:clamp(25px,2.4vw,32px)}
+#mainContent #dayBrief table {margin:0}
+#mainContent #dayBrief th {font-size:13px;color:var(--muted)}
+#mainContent #dayBrief td,#mainContent #dayBrief th {padding:4px 0;border-color:#ffffff20}
+#mainContent #dayBrief tbody tr:last-child > * {border:0}
+#mainContent #dayBrief td b {color:#99ecff}
+#dayBrief > div:first-child {position:relative}
+#dayBrief > div:first-child h3 {padding-right:38px}
+#dayBrief > div:first-child:after {
+    position:absolute;content:"";right:var(--pad);top:var(--pad);width:24px;height:24px;
+    background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ce3ff' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M5 15a5 5 0 0 1 0-10 7 7 0 0 1 13 3 4 4 0 0 1 1 7M9 14l-2 4m7-4-3 7m7-4-1 2'/%3E%3C/svg%3E");
+}
+#mainContent #outlookSummary {font-size:18px;line-height:1.4;margin-top:8px}
+#mainContent #outlookChart i {background:#b0dafa21;height:38px}
+#mainContent #outlookChart small {color:#daeefe}
+#mainContent .outlook-options {padding:3px;background:#071c3959;border-radius:24px;gap:2px}
+#mainContent .outlook-options button {border:none;min-height:36px;padding:6px 14px}
+#mainContent .outlook-options button[aria-pressed=false] {background:none}
 @media(max-width:969px){
- .conditions {grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:14px}
+ .conditions {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"place clock" "weather stats";gap:18px}
  .conditions .temp-row {justify-content:flex-start}
- .conditions .fluid-clock {font-size:clamp(20px,4.9vw,30px)}
- .conditions .local-time {text-align:right;justify-items:end}
- .conditions .clock-header,.conditions .clock-digits-row,.conditions .clock-footer {justify-content:flex-end}
- .conditions .clock-digits-row {gap:4px}
+ .conditions .fluid-clock {font-size:clamp(20px,5vw,30px)}
  .conditions .tz-left {max-width:100%}
 }
+@media(max-width:760px){
+ #mainContent {--gap:12px;--pad:16px}
+ #mainContent #dayBrief {grid-template-columns:minmax(0,1fr)}
+ #mainContent .metrics-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mainContent .metric-card {padding:14px}
+ #mainContent .metric-head {font-size:14px}
+ #mainContent .metric-sub {font-size:12px}
+ #mainContent .metric-val {overflow-wrap:anywhere}
+ #mainContent .sun-row {flex-wrap:wrap;font-size:12px}
+ #mainContent #outlookSummary {font-size:16px}
+ #mainContent #outlookChart i {height:28px}
+}
 @media(max-width:559px){
- .conditions {padding:14px;gap:12px 8px}
+ #mainContent .conditions {gap:14px 8px;padding:14px}
  .conditions .pin-btn {padding:0 6px;font-size:11px}
- .conditions .clock-date,.conditions .city-region,.conditions .clock-period,.conditions .condition-text,.conditions .stat-label {font-size:12px}
+ .conditions .clock-date,.conditions .clock-period,.conditions .condition-text,#mainContent .stat-label,#mainContent .updated-text,#mainContent .clock-footer {font-size:12px}
  .conditions .stat-val {font-size:13px}
- .conditions .loc-pill {font-size:10px;padding:2px 5px}
+ .conditions .loc-pill {font-size:10px}
  .conditions .hero-icon {width:36px}
  .conditions .fluid-temp {font-size:34px}
- .conditions .temp-row {gap:5px}
- .conditions .clock-header .section-kicker {font-size:10px;letter-spacing:.04em}
+ .conditions .temp-row {gap:6px}
+ #mainContent .clock-header .section-kicker {font-size:12px}
  .conditions .clock-header .day-badge {font-size:10px;padding:2px 5px}
- .conditions .clock-footer {font-size:11px;gap:3px}
- .conditions .hero-stats {gap:5px}
+ .conditions .clock-footer {gap:3px}
  .conditions .clock-footer svg {display:none}
  .conditions .city-title-row {gap:4px}
+ #mainContent #dayBrief th {font-size:clamp(10px,3vw,13px)}
+ #mainContent .metric-head svg {width:16px;height:16px}
+ #mainContent .daily-cond {font-size:11px}
 }
 @media(max-width:379px){
  .conditions .stat-cell {flex-wrap:wrap}
  .conditions .temp-row {flex-direction:column;text-align:center}
- .conditions .hero-icon {width:31px}
+ .conditions .hero-icon {width:32px}
+ #mainContent .metric-card {padding:11px}
+ #mainContent .metric-head {font-size:13px}
 }
