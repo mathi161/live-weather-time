@@ -1130,13 +1130,13 @@
             link.textContent = link.textContent.replace(/^View /,'').replace(/ weather$/,'') + ' →';
             panel.append(titles,info,link);
             info.append(note);
-            picker.querySelector('summary').textContent = '38 districts';
-            picker.querySelector('summary').setAttribute('aria-label','38 districts of Tamil Nadu');
+            picker.querySelector('summary').textContent = 'Tamil Nadu';
+            picker.querySelector('summary').setAttribute('aria-label','Tamil Nadu districts');
             const style = document.createElement('style');
             style.textContent = `
-            .district-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 14px;padding:10px 16px;border-radius:17px;background:#0c3156d9;border:1px solid #c9ebff38}
+            .district-bar{display:flex;width:fit-content;max-width:100%;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 14px;padding:8px 12px;border-radius:17px;background:#0c3156d9;border:1px solid #c9ebff38}
             .district-bar .districts{background:none;border:0;margin:0;padding:0;box-shadow:none;transform:none;backdrop-filter:none;min-width:0}
-            .district-bar #districtInfo:not([hidden]){display:flex;align-items:center;gap:8px;flex:1 1 0}
+            .district-bar #districtInfo:not([hidden]){display:flex;align-items:center;gap:8px;flex:0 1 auto}
             .district-bar h1{font-size:clamp(17px,2vw,21px);line-height:1.3}
             .district-bar p{font-size:13px;color:#d4e6f6;margin:2px 0 0;line-height:1.5}
             .district-bar #districtInfo>div{min-width:0}
@@ -1145,19 +1145,25 @@
             .district-bar #districtInfo details[open]{flex:1 1 100%;order:4;display:flex;align-items:center}
             .district-bar #districtInfo:has(details[open]){flex-wrap:wrap}
             .district-bar #districtInfo details[open] summary{float:left}
-            .district-bar #districtInfo a,.district-bar #districts>summary{display:flex;align-items:center;justify-content:center;min-height:40px;margin-left:auto;padding:7px 14px;font-size:14px;font-weight:600;border:1px solid #ffffff40;border-radius:22px;background:#ffffff13;text-decoration:none;line-height:1.35}
+            .district-bar #districtInfo a,.district-bar #districts>summary{display:flex;align-items:center;justify-content:center;min-height:40px;margin:0;padding:7px 14px;font-size:14px;font-weight:600;border:1px solid #ffffff40;border-radius:22px;background:#ffffff13;text-decoration:none;line-height:1.35}
             .district-bar #districts>summary{background:#d9f4ff;color:#103453;gap:10px;width:fit-content}
             .district-bar #districts>summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
             .district-bar #districts[open]>summary:after{transform:translateY(2px) rotate(225deg)}
+            .district-bar:has(#districts[open]){width:100%}
             .district-bar #districts[open]{flex-basis:100%}
+            .district-bar #districtInfo a{flex-shrink:0}
+            .district-bar #districtInfo details[open] p{max-width:58ch}
+            .district-bar #districtInfo[hidden]{display:none}
             .district-bar #districtInfo a:hover{background:#ffffff30}
             @media(max-width:760px){
-              .district-bar{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+              .district-bar{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
               .district-bar #districtInfo:not([hidden]){display:contents}
-              .district-bar #districtInfo>div{grid-row:1;grid-column:1}
+              .district-bar #districtInfo>div{grid-row:1;grid-column:1/-1;padding-right:40px}
               .district-bar #districtInfo details{grid-row:1;grid-column:2;justify-self:end}
               .district-bar #districtInfo details[open]{grid-row:2;grid-column:1/-1;justify-self:stretch}
               .district-bar #districtInfo a{margin:0;overflow-wrap:anywhere}
+              .district-bar #districtInfo:has(details[open])>div{padding-right:0}
+              .district-bar #districtInfo[hidden]+#districts{justify-self:start}
               .district-bar #districtInfo a,.district-bar #districts>summary{font-size:13px;padding:6px 9px;min-height:44px}
               .district-bar #districts[open],.district-bar #districtInfo[hidden]+#districts{grid-column:1/-1}
             }`;
@@ -1351,6 +1357,11 @@ function districtKm(lat,lon,[y,x]) {
 
 const districtSort = (() => {
     const box = document.getElementById('districts');
+    if (!document.getElementById('districtInfo')) {
+        box.style.width='fit-content';
+        box.style.maxWidth='100%';
+        box.addEventListener('toggle',()=>{box.style.width=box.open?'100%':'fit-content';});
+    }
     const nav = box.querySelector('nav');
     const links = Array.from(nav.querySelectorAll('a'));
     const controls = document.createElement('div');
