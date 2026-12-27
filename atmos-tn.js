@@ -1001,17 +1001,60 @@
             updateUnitAndTimeButtons();
             renderQuickCities();
             const district = document.getElementById('districtInfo');
-            const first = district ? JSON.parse(district.dataset.place) : DEFAULT_CITIES[0];
+            const first = district
+                ? districtStart(district, document.getElementById('otherTown'), new URL(location.href))
+                : DEFAULT_CITIES[0];
             state.currentCity = first;
             loadWeatherForCity(first);
-            document.getElementById('otherTown')?.addEventListener('click', e => {
-                const input = document.getElementById('citySearchInput');
-                input.value = e.currentTarget.dataset.town;
-                input.focus();
-                input.dispatchEvent(new Event('input'));
-            });
         });
     
+        // Approximate forecast points for the alternate town on each district page.
+        const townPoints = {
+            Jayankondam:[11.212,79.364], Mamallapuram:[12.62,80.194],
+            Velachery:[12.981,80.219], Pollachi:[10.66,77.008],
+            Chidambaram:[11.399,79.694], Hogenakkal:[12.118,77.773],
+            Kodaikanal:[10.239,77.49], Gobichettipalayam:[11.455,77.443],
+            Ulundurpet:[11.692,79.292], Sriperumbudur:[12.968,79.942],
+            Kanyakumari:[8.088,77.539], Kulithalai:[10.935,78.415],
+            Hosur:[12.74,77.825], Melur:[10.032,78.339],
+            Sirkazhi:[11.24,79.737], Velankanni:[10.681,79.85],
+            Tiruchengode:[11.379,77.895], Coonoor:[11.354,76.796],
+            Kunnam:[11.23,79.036], Aranthangi:[10.173,78.991],
+            Rameswaram:[9.288,79.313], Arakkonam:[13.085,79.671],
+            Yercaud:[11.776,78.209], Karaikudi:[10.073,78.78],
+            Courtallam:[8.932,77.277], Kumbakonam:[10.961,79.388],
+            Cumbum:[9.736,77.281], Ponneri:[13.337,80.194],
+            Mannargudi:[10.666,79.45], Tiruchendur:[8.497,78.12],
+            Srirangam:[10.862,78.69], Ambasamudram:[8.704,77.452],
+            Yelagiri:[12.58,78.64], Udumalaipettai:[10.586,77.247],
+            Arani:[12.668,79.286], Katpadi:[12.97,79.145],
+            Gingee:[12.252,79.418], Sivakasi:[9.454,77.802]
+        };
+
+        function districtStart(panel, button, url) {
+            const centre = JSON.parse(panel.dataset.place);
+            const name = button?.dataset.town;
+            if (!Object.hasOwn(townPoints, name)) return centre;
+            const slug = name.toLowerCase();
+            const townView = url.searchParams.get('town') === slug;
+            const link = document.createElement('a');
+            link.style.cssText = 'display:inline-block;padding:0;background:none;text-decoration:underline;text-underline-offset:3px';
+            if (townView) url.searchParams.delete('town');
+            else url.searchParams.set('town',slug);
+            link.href = url.href;
+            link.textContent = 'View ' + (townView ? centre.name : name) + ' weather';
+            button.replaceWith(link);
+            if (!townView) return centre;
+
+            const [lat,lon] = townPoints[name];
+            const town = {...centre,name,lat,lon};
+            panel.dataset.place = JSON.stringify(town);
+            panel.querySelector('h1').textContent = name + ' weather today';
+            link.parentElement.replaceChildren('Forecast for ' + name + ', Tamil Nadu. ',link);
+            document.title = name + ' Weather Today | Hourly Rain & 7-Day Forecast · Atmos';
+            return town;
+        }
+
 const districtCentres = {
   "ariyalur.html": [
     11.14,
