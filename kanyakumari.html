@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Kanyakumari · Nagercoil weather today | Hourly rain &amp; 7-day forecast · Atmos</title>
     <meta name="description" content="கன்னியாகுமரி வானிலை. Check today’s temperature, hourly rain chances and the seven-day forecast for Nagercoil in Kanyakumari district, Tamil Nadu.">
-    <link rel="stylesheet" href="atmos-tn.css?v=f97e2ae">
+    <link rel="stylesheet" href="atmos-tn.css?v=compact2">
 <link rel="canonical" href="https://mathi161.github.io/live-weather-time/kanyakumari.html">
 </head>
 <body class="bg-clear-day">
@@ -156,9 +156,8 @@
         <!-- Main Weather & Time Content -->
         <main id="mainContent" class="main-stack hidden">
             <!-- Row 1: Hero Weather + Live Local Clock -->
-            <div class="hero-grid">
-                <section class="glass-card card-pad">
-                    <div class="hero-top">
+            <section class="glass-card conditions" aria-label="Weather and local time">
+<div class="hero-top">
                         <div style="min-width: 0;">
                             <div class="city-title-row">
                                 <h2 id="cityName" class="fluid-city truncate">--</h2>
@@ -179,34 +178,7 @@
                         <span id="lastUpdatedText" class="updated-text">Updated --</span>
                     </div>
 
-                    <div class="hero-body">
-                        <div class="temp-row">
-                            <div id="heroWeatherIcon" class="hero-icon"></div>
-                            <div style="min-width: 0;">
-                                <div id="currentTemp" class="fluid-temp tabular-nums">--°</div>
-                                <p id="weatherCondition" class="condition-text truncate">--</p>
-                            </div>
-                        </div>
-
-                        <div class="hero-stats">
-                            <div class="stat-cell">
-                                <span class="stat-label">Feels like</span>
-                                <span id="feelsLikeTemp" class="stat-val tabular-nums">--°</span>
-                            </div>
-                            <div class="stat-cell">
-                                <span class="stat-label">High / Low</span>
-                                <span id="highLowTemp" class="stat-val tabular-nums">--° / --°</span>
-                            </div>
-                            <div class="stat-cell">
-                                <span class="stat-label">Precip</span>
-                                <span id="currentPrecip" class="stat-val tabular-nums">0 mm</span>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="glass-card card-pad clock-card">
-                    <div class="clock-header">
+                    <div class="local-time"><div class="clock-header">
                         <span class="section-kicker">Local Time</span>
                         <span id="dayNightBadge" class="day-badge is-day">
                             <span class="dot" style="background:#fcd34d;"></span>
@@ -232,8 +204,30 @@
                         </div>
                         <span id="utcOffset" class="utc-chip">--</span>
                     </div>
-                </section>
-            </div>
+                </div>
+<div class="temp-row">
+                            <div id="heroWeatherIcon" class="hero-icon"></div>
+                            <div style="min-width: 0;">
+                                <div id="currentTemp" class="fluid-temp tabular-nums">--°</div>
+                                <p id="weatherCondition" class="condition-text truncate">--</p>
+                            </div>
+                        </div>
+
+                        <div class="hero-stats">
+                            <div class="stat-cell">
+                                <span class="stat-label">Feels like</span>
+                                <span id="feelsLikeTemp" class="stat-val tabular-nums">--°</span>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-label">High / Low</span>
+                                <span id="highLowTemp" class="stat-val tabular-nums">--° / --°</span>
+                            </div>
+                            <div class="stat-cell">
+                                <span class="stat-label">Precip</span>
+                                <span id="currentPrecip" class="stat-val tabular-nums">0 mm</span>
+                            </div>
+                        </div>
+                    </section>
 
             <!-- Row 2: 6 Detailed Metrics -->
             <section class="glass-card card-pad" id="outlook" aria-labelledby="outlookTitle">

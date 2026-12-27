@@ -1063,3 +1063,64 @@
     .hero-grid .stat-cell {flex-direction: column; text-align: center}
     .hero-grid .card-pad {padding: 20px}
 }
+
+/* One compact conditions card. */
+.conditions {
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);
+    align-items:center;
+    gap:18px;
+    padding:18px 24px;
+}
+.conditions > * {min-width:0}
+.conditions .hero-top {flex-direction:column;gap:6px}
+.conditions .hero-top > div {width:100%}
+.conditions .fluid-city {font-size:clamp(20px,2.1vw,27px);max-width:100%}
+.conditions .city-region {margin-top:2px}
+.conditions .loc-badge-row {margin-top:5px}
+.conditions .pin-btn {padding:0 9px;min-height:32px}
+.conditions .clock-header,.conditions .clock-footer {justify-content:flex-start;flex-wrap:wrap;gap:6px}
+.conditions .clock-footer {padding:0;border:none;font-size:12px}
+.conditions .local-time {display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.conditions .fluid-clock {font-size:clamp(24px,2.6vw,34px)}
+.conditions .clock-period {font-size:14px}
+.conditions .clock-date {font-size:13px;margin-top:3px}
+.conditions .utc-chip {font-size:11px;padding:2px 5px}
+.conditions .temp-row {gap:10px;justify-content:center}
+.conditions .hero-icon {width:clamp(48px,5vw,66px);height:auto;aspect-ratio:1}
+.conditions .fluid-temp {font-size:clamp(40px,4vw,54px)}
+.conditions .condition-text {font-size:14px;white-space:normal;margin-top:2px}
+.conditions .hero-stats {min-width:0;padding:0;gap:8px;border:none;background:none}
+.conditions .stat-cell {flex-direction:row;justify-content:space-between;gap:5px}
+.conditions .stat-label {font-size:13px;color:#ffffffe0}
+.conditions .stat-val {font-size:15px}
+@media(max-width:969px){
+ .conditions {grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:14px}
+ .conditions .temp-row {justify-content:flex-start}
+ .conditions .fluid-clock {font-size:clamp(20px,4.9vw,30px)}
+ .conditions .local-time {text-align:right;justify-items:end}
+ .conditions .clock-header,.conditions .clock-digits-row,.conditions .clock-footer {justify-content:flex-end}
+ .conditions .clock-digits-row {gap:4px}
+ .conditions .tz-left {max-width:100%}
+}
+@media(max-width:559px){
+ .conditions {padding:14px;gap:12px 8px}
+ .conditions .pin-btn {padding:0 6px;font-size:11px}
+ .conditions .clock-date,.conditions .city-region,.conditions .clock-period,.conditions .condition-text,.conditions .stat-label {font-size:12px}
+ .conditions .stat-val {font-size:13px}
+ .conditions .loc-pill {font-size:10px;padding:2px 5px}
+ .conditions .hero-icon {width:36px}
+ .conditions .fluid-temp {font-size:34px}
+ .conditions .temp-row {gap:5px}
+ .conditions .clock-header .section-kicker {font-size:10px;letter-spacing:.04em}
+ .conditions .clock-header .day-badge {font-size:10px;padding:2px 5px}
+ .conditions .clock-footer {font-size:11px;gap:3px}
+ .conditions .hero-stats {gap:5px}
+ .conditions .clock-footer svg {display:none}
+ .conditions .city-title-row {gap:4px}
+}
+@media(max-width:379px){
+ .conditions .stat-cell {flex-wrap:wrap}
+ .conditions .temp-row {flex-direction:column;text-align:center}
+ .conditions .hero-icon {width:31px}
+}
