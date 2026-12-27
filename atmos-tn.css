@@ -70,6 +70,7 @@
         .bg-fog         { background: linear-gradient(135deg, #374151 0%, #4b5563 50%, #6b7280 100%); }
 
         /* Glassmorphism Surfaces */
+        #mainContent > .hero-grid,
         .glass-card {
             background: rgba(255, 255, 255, 0.11);
             backdrop-filter: blur(16px);
@@ -1014,3 +1015,51 @@
 #districts .km{display:block;font-size:12px;color:#fff3be;margin-top:4px}
 #districts .closest{border-color:#ffdc85;background:#07284699}
 @media(max-width:460px){.districts{padding:12px 10px}.districts nav a{padding:9px 6px;font-size:clamp(12px,3.55vw,15px)}.districts nav small{font-size:11px}}
+
+/* Current conditions and local time share one surface. */
+#mainContent > .hero-grid {
+    gap: 0;
+    min-width: 0;
+    grid-template-columns: minmax(0,1fr);
+}
+#mainContent .hero-grid > .glass-card {
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+#mainContent .hero-grid > .clock-card {
+    border-top: 1px solid #ffffff38;
+    gap: 12px;
+}
+.hero-grid .clock-footer {border: 0; padding-top: 0; flex-wrap: wrap}
+.hero-grid .tz-left {min-width: 0; max-width: 100%}
+.hero-grid .clock-date {margin-top: 5px}
+.hero-grid .fluid-clock {font-size: clamp(1.8rem, 8vw, 3.1rem)}
+@media(max-width: 767px) {
+    #mainContent .hero-grid > .card-pad {padding: 16px}
+    .hero-grid .hero-body {gap: 14px; margin-top: 14px}
+    .hero-grid .clock-card > div:nth-child(2) {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 6px 16px; flex-wrap: wrap;
+    }
+    .hero-grid .clock-date {margin: 0; font-size: .875rem}
+}
+@media(min-width: 768px) {
+    #mainContent > .hero-grid {grid-template-columns: minmax(0, 7fr) minmax(0, 5fr)}
+    #mainContent .hero-grid > .clock-card {
+        border-top: 0;
+        border-left: 1px solid #ffffff38;
+    }
+    .hero-grid .fluid-clock {font-size: clamp(2.1rem, 4.25vw, 3.4rem)}
+}
+@media(min-width: 768px) and (max-width: 1010px) {
+    .hero-grid .hero-body {flex-direction: column; align-items: stretch}
+    .hero-grid .hero-stats {grid-template-columns: repeat(3,1fr); padding: 10px}
+    .hero-grid .stat-cell {flex-direction: column; text-align: center}
+    .hero-grid .card-pad {padding: 20px}
+}
