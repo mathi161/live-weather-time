@@ -432,7 +432,7 @@
         function cachedForecast(url) {
             try {
                 const records = JSON.parse(localStorage.getItem(cacheKey) || '[]');
-                return records.find(r => r.url === url && r.saved <= Date.now() && Date.now()-r.saved < 900000 && r.data?.current && r.data?.hourly?.time && r.data?.daily?.time);
+                return records.find(r => r.url === url && Math.floor((r.saved + (r.data?.utc_offset_seconds || 0)*1000)/86400000) === Math.floor((Date.now() + (r.data?.utc_offset_seconds || 0)*1000)/86400000) && r.saved <= Date.now() && Date.now()-r.saved < 900000 && r.data?.current && r.data?.hourly?.time && r.data?.daily?.time);
             } catch { return null; }
         }
         function saveForecast(url, data, saved) {
@@ -460,7 +460,7 @@
             refreshIcon.classList.add('spin');
             refreshIconMobile.classList.add('spin');
 
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,precipitation_probability,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`;
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&timezone=auto&past_days=1&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code,precipitation_probability,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`;
 
             try {
                 const allowed = city.source === 'preset' || city.source === 'search';
@@ -476,7 +476,7 @@
                     const origin = JSON.parse(panel.dataset.place);
                     panel.hidden = origin.lat !== city.lat || origin.lon !== city.lon;
                 }
-                state.weatherData = data;
+                state.weatherData = splitDays(data);
                 state.currentCity.timezone = data.timezone || 'UTC';
                 state.currentCity.utcOffsetSeconds = data.utc_offset_seconds ?? 0;
                 state.lastUpdated = new Date(saved);
@@ -545,6 +545,82 @@
             }
         }
 
+                // Use the selected city's calendar date. Keep the seven-day view anchored to today.
+        function splitDays(data) {
+            const day = data.current.time.slice(0,10);
+            const i = data.daily.time.indexOf(day);
+            if (i < 0) throw new Error('Forecast date missing');
+            const yesterday = i ? {
+                high:data.daily.temperature_2m_max[i-1],
+                low:data.daily.temperature_2m_min[i-1]
+            } : {};
+            const slice = (series,start,end) => Object.fromEntries(Object.entries(series)
+                .map(([k,v]) => [k,Array.isArray(v) ? v.slice(start,end) : v]));
+            const start = data.hourly.time.findIndex(t=>t.slice(0,10)===day);
+            return {...data,yesterday,daily:slice(data.daily,i,i+7),hourly:slice(data.hourly,Math.max(0,start))};
+        }
+
+        function todayPeak(data) {
+            const day = data.daily.time[0];
+            let peak = null;
+            data.hourly.time.forEach((time,i)=>{
+                const p = data.hourly.precipitation_probability?.[i];
+                if (time.slice(0,10)!==day || time.slice(0,13)<data.current.time.slice(0,13)
+                    || !Number.isFinite(p) || p<0 || p>100) return;
+                if (!peak || p>peak.p) peak = {p,time};
+            });
+            return peak;
+        }
+
+        function dailyBrief(ta) {
+            const d = state.weatherData;
+            const peak = todayPeak(d);
+            const snow = [71,73,75,77,85,86].includes(d.daily.weather_code[0]);
+            const title = snow ? (ta?'இன்று மழை அல்லது பனி பெய்யுமா?':'Rain or snow today?') :
+                (ta?'இன்று மழை பெய்யுமா?':'Will it rain today?');
+            const outlook = !peak ? (ta?'தகவல் இல்லை':'Unavailable') :
+                peak.p>=60 ? (ta?'அதிக வாய்ப்பு':'Likely') :
+                peak.p>=30 ? (ta?'வாய்ப்பு உள்ளது':'Possible') : (ta?'குறைந்த வாய்ப்பு':'Unlikely');
+            const time = peak && formatLocalTimeString(peak.time);
+            const note = !peak ? (ta?'இன்றைய மணிநேரத் தகவல் இல்லை.':'No hourly estimates left for today.') :
+                ta ? 'இனி இன்று அதிகபட்ச வாய்ப்பு '+peak.p+'% · '+time :
+                'Highest hourly chance left today · '+peak.p+'% at '+time;
+            const row = (label,a,b)=>{
+                const diff = parseInt(formatTemp(b),10)-parseInt(formatTemp(a),10);
+                const change = !Number.isFinite(diff) ? '—' : diff===0 ? (ta?'சமம்':'Same') :
+                    (diff>0?'+':'−')+Math.abs(diff)+'°';
+                return '<tr><th scope="row">'+label+'</th><td>'+formatTemp(a)+'</td><td><b>'+formatTemp(b)+'</b></td><td>'+change+'</td></tr>';
+            };
+            let box=document.getElementById('dayBrief');
+            if (!box) {
+                box=document.createElement('section');
+                box.id='dayBrief';
+                box.className='glass-card card-pad';
+                document.getElementById('outlook').before(box);
+                const style=document.createElement('style');
+                style.textContent=`
+                    #dayBrief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.24fr);gap:24px;align-items:center}
+                    #dayBrief h3{font-size:16px;line-height:1.5}
+                    #dayBrief strong{font-size:clamp(22px,3vw,30px);display:block;margin:7px 0}
+                    #dayBrief p{font-size:13px;line-height:1.55;opacity:.93}
+                    #dayBrief table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin:5px 0}
+                    #dayBrief th,#dayBrief td{padding:6px 1px;text-align:right;border-bottom:1px solid #ffffff32}
+                    #dayBrief th:first-child{text-align:left}
+                    #dayBrief th{font-size:12px;font-weight:500}
+                    #dayBrief td b{color:#ffebaa}
+                    @media(max-width:720px){#dayBrief{grid-template-columns:minmax(0,1fr);gap:16px}#dayBrief th{font-size:clamp(10px,3vw,12px)}}
+                `;
+                document.head.append(style);
+            }
+            box.lang=outlookLang;
+            box.innerHTML=`<div><h3>${title}</h3><strong>${outlook}</strong><p>${note}</p></div>
+                <div><h3>${ta?'நேற்று மற்றும் இன்று':'Yesterday vs today'} · °${state.unit}</h3>
+                <table><thead><tr><th>${ta?'வெப்பம்':'Temp'}</th><th>${ta?'நேற்று':'Yesterday'}</th><th>${ta?'இன்று':'Today'}</th><th>${ta?'மாற்றம்':'Change'}</th></tr></thead>
+                <tbody>${row(ta?'அதிகம்':'High',d.yesterday.high,d.daily.temperature_2m_max[0])}
+                ${row(ta?'குறைவு':'Low',d.yesterday.low,d.daily.temperature_2m_min[0])}</tbody></table>
+                <p>${ta?'நேற்று மதிப்பீடு · இன்று முன்னறிவிப்பு':'Yesterday’s estimate · Today’s forecast'}</p></div>`;
+        }
+
         let outlookLang = 'en';
         try { if (localStorage.getItem('atmos_outlook') === 'ta') outlookLang = 'ta'; } catch {}
         document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
@@ -555,6 +631,7 @@
 
         function renderOutlook() {
             const ta = outlookLang === 'ta';
+            dailyBrief(ta);
             const el = id => document.getElementById(id);
             el('outlook').lang = outlookLang;
             document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.lang === outlookLang)));
